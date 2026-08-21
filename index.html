@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AwoVet Offline — Field Livestock Health Intelligence</title>
+  <style>
+    :root {
+      --blue: #3b82f6;
+      --teal: #14b8a6;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #020617;
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .page-bg {
+      position: fixed;
+      inset: 0;
+      background-image: url('background.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: -2;
+    }
+
+    .page-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      z-index: -1;
+    }
+
+    /* NAV */
+    .nav {
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(148,163,184,0.1);
+      padding: 16px 40px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #14b8a6, #3b82f6);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      font-size: 0.925rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: #fff; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lang-switch {
+      display: flex;
+      background: rgba(255,255,255,0.08);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.6);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: #3b82f6;
+      color: #fff;
+    }
+
+    .btn-solid {
+      background: #fff;
+      color: #0f172a;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-solid:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    /* HERO */
+    .hero {
+      padding: 100px 24px 80px;
+      text-align: center;
+    }
+
+    .hero-content {
+      max-width: 720px;
+      margin: 0 auto 50px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(59,130,246,0.15);
+      color: #93c5fd;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(59,130,246,0.25);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 5.5vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: #fff;
+      margin-bottom: 18px;
+      letter-spacing: -0.03em;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, #60a5fa, #2dd4bf);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 1.15rem;
+      color: rgba(255,255,255,0.65);
+      max-width: 540px;
+      margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 4px 20px rgba(59,130,246,0.4);
+      transition: all 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(59,130,246,0.5);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 13px 26px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.12);
+    }
+
+    /* Floating Cards */
+    .cards-row {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .ui-card {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(148,163,184,0.12);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      transition: transform 0.25s;
+    }
+
+    .ui-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(148,163,184,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .card-body { padding: 16px 18px; }
+
+    .card-cases { width: 280px; }
+    .card-ai { width: 260px; }
+    .card-stats { width: 240px; }
+
+    .case-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(148,163,184,0.08);
+    }
+    .case-row:last-child { border-bottom: none; }
+
+    .case-row .emoji { font-size: 1.3rem; }
+    .case-row .info { flex: 1; }
+    .case-row .info strong {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+    .case-row .info span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .tag-medium { background: rgba(251,191,36,0.2); color: #fbbf24; }
+    .tag-low { background: rgba(34,197,94,0.2); color: #4ade80; }
+    .tag-high { background: rgba(239,68,68,0.2); color: #f87171; }
+
+    .model-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(148,163,184,0.08);
+    }
+    .model-row:last-child { border-bottom: none; }
+
+    .model-name {
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #475569;
+    }
+    .status-dot.on {
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34,197,94,0.25);
+    }
+
+    .toggle {
+      width: 38px;
+      height: 22px;
+      background: #334155;
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.25s;
+    }
+    .toggle.on { background: #14b8a6; }
+    .toggle::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.25s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+    .toggle.on::after { transform: translateX(16px); }
+
+    .status-btn {
+      display: block;
+      width: 100%;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #14b8a6, #0d9488);
+      color: #fff;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(148,163,184,0.08);
+      font-size: 0.9rem;
+    }
+    .stat-item:last-child { border-bottom: none; }
+    .stat-item .label { color: var(--text-muted); }
+    .stat-item .value { font-weight: 650; color: #f1f5f9; }
+    .stat-item .value.green { color: #4ade80; }
+
+    /* Features */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.8rem, 3vw, 2.3rem);
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .section-header p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .feature-card {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 28px 24px;
+      transition: all 0.25s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      background: rgba(15, 23, 42, 0.7);
+      border-color: rgba(59, 130, 246, 0.35);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(59, 130, 246, 0.2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      margin-bottom: 16px;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .feature-card h3 {
+      font-size: 1.1rem;
+      font-weight: 650;
+      margin-bottom: 8px;
+      color: #f1f5f9;
+    }
+
+    .feature-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Why */
+    .why {
+      padding: 80px 24px;
+      text-align: center;
+    }
+
+    .why h2 {
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+
+    .why h2 span { color: #2dd4bf; }
+
+    .why p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 580px;
+      margin: 0 auto;
+      line-height: 1.75;
+    }
+
+    /* Safety */
+    .safety {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 40px 24px 70px;
+    }
+
+    .safety-box {
+      background: rgba(251,191,36,0.08);
+      border: 1px solid rgba(251,191,36,0.25);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .safety-box p {
+      font-size: 0.92rem;
+      color: #fcd34d;
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid rgba(148,163,184,0.1);
+      text-align: center;
+      padding: 40px 24px;
+      color: var(--text-muted);
+    }
+
+    .footer .brand {
+      font-weight: 700;
+      color: #fff;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .footer .challenge {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #2dd4bf;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .cards-row { flex-direction: column; align-items: center; }
+      .ui-card { width: 100% !important; max-width: 320px; }
+      .features { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-bg"></div>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-mark">🐄</div>
+        AwoVet Offline
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" data-i18n="home">Home</a></li>
+        <li><a href="new-case.html" data-i18n="newCase">New Case</a></li>
+        <li><a href="cases.html" data-i18n="savedCases">Saved Cases</a></li>
+        <li><a href="knowledge.html" data-i18n="knowledge">Knowledge</a></li>
+        <li><a href="settings.html" data-i18n="settings">Settings</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
+          <button class="lang-btn" data-lang="am" onclick="setLanguage('am')">አማ</button>
+        </div>
+        <a href="new-case.html" class="btn-solid" data-i18n="startNewCase">Start New Case</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="badge">★ Built for the Africa Deep Tech Challenge 2026</div>
+      <h1 data-i18n-html="heroTitle">Better Decisions.<br><span>Healthier Herds</span></h1>
+      <p class="hero-sub" data-i18n="heroSub">
+        Field livestock-health support for Ethiopian animal-health extension workers.
+        Record cases, assess risk and generate referral reports — completely offline.
+      </p>
+      <div class="hero-actions">
+        <a href="new-case.html" class="btn-primary" data-i18n="startNewCase">Start New Case</a>
+        <a href="#features" class="btn-secondary" data-i18n="exploreFeatures">Explore Features</a>
+      </div>
+    </div>
+
+    <div class="cards-row">
+      <div class="ui-card card-cases">
+        <div class="card-header">
+          <span data-i18n="recentCases">Recent Cases</span>
+          <span style="font-size:0.75rem;color:#64748b;">Today</span>
+        </div>
+        <div class="card-body">
+          <div class="case-row">
+            <span class="emoji">🐄</span>
+            <div class="info">
+              <strong>Cattle — Diarrhea</strong>
+              <span>Field visit</span>
+            </div>
+            <span class="tag tag-medium">Medium</span>
+          </div>
+          <div class="case-row">
+            <span class="emoji">🐐</span>
+            <div class="info">
+              <strong>Goat — Weight Loss</strong>
+              <span>Yesterday</span>
+            </div>
+            <span class="tag tag-low">Low</span>
+          </div>
+          <div class="case-row">
+            <span class="emoji">🐑</span>
+            <div class="info">
+              <strong>Sheep — Respiratory</strong>
+              <span>2 days ago</span>
+            </div>
+            <span class="tag tag-high">High</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ui-card card-ai">
+        <div class="card-header">
+          <span data-i18n="localAI">Local AI Models</span>
+          <span>🧠</span>
+        </div>
+        <div class="card-body">
+          <div class="model-row">
+            <div class="model-name">
+              <span class="status-dot on" id="dot1"></span>
+              AwoVet Core
+            </div>
+            <div class="toggle on" id="toggle1"></div>
+          </div>
+          <div class="model-row">
+            <div class="model-name">
+              <span class="status-dot" id="dot2"></span>
+              Risk Triage
+            </div>
+            <div class="toggle" id="toggle2"></div>
+          </div>
+          <div class="model-row">
+            <div class="model-name">
+              <span class="status-dot" id="dot3"></span>
+              Knowledge Base
+            </div>
+            <div class="toggle" id="toggle3"></div>
+          </div>
+          <a href="#" class="status-btn" id="statusBtn">System Ready ✓</a>
+        </div>
+      </div>
+
+      <div class="ui-card card-stats">
+        <div class="card-header">
+          <span data-i18n="systemStatus">System Status</span>
+          <span>📡</span>
+        </div>
+        <div class="card-body">
+          <div class="stat-item">
+            <span class="label" data-i18n="mode">Mode</span>
+            <span class="value green">Offline</span>
+          </div>
+          <div class="stat-item">
+            <span class="label" data-i18n="cases">Cases</span>
+            <span class="value">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="label" data-i18n="followUps">Follow-ups</span>
+            <span class="value">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="label" data-i18n="highRisk">High Risk</span>
+            <span class="value">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="section-header">
+      <h2 data-i18n="featuresTitle">Built for the Field</h2>
+      <p data-i18n="featuresSub">Everything an animal-health extension worker needs — running entirely offline.</p>
+    </div>
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <h3 data-i18n="feat1Title">Offline AI Assistant</h3>
+        <p data-i18n="feat1Desc">Runs locally without cloud APIs. Instant guidance even when the network is completely down.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚖️</div>
+        <h3 data-i18n="feat2Title">Risk Assessment</h3>
+        <p data-i18n="feat2Desc">Clear safety rules and triage that quickly flag high-risk cattle, goat and sheep cases.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📚</div>
+        <h3 data-i18n="feat3Title">Knowledge Retrieval</h3>
+        <p data-i18n="feat3Desc">Local veterinary knowledge base with trusted guidance for common field conditions.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📄</div>
+        <h3 data-i18n="feat4Title">Referral Reports</h3>
+        <p data-i18n="feat4Desc">Generate structured reports ready for qualified veterinary professionals.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🐄</div>
+        <h3 data-i18n="feat5Title">Multi-Species Support</h3>
+        <p data-i18n="feat5Desc">Built for cattle, goats and sheep — the backbone of Ethiopian livestock systems.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📡</div>
+        <h3 data-i18n="feat6Title">Rural Ready</h3>
+        <p data-i18n="feat6Desc">Designed for low-connectivity environments and low-resource laptops.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="why">
+    <h2 data-i18n-html="whyTitle">Built for the <span>Field</span>.</h2>
+    <p data-i18n="whyText">
+      Many livestock workers operate with limited internet, limited veterinary access and limited laboratory support.
+      AwoVet Offline puts practical decision support directly on a laptop — so extension workers can protect herds and act faster.
+    </p>
+  </section>
+
+  <!-- SAFETY -->
+  <section class="safety">
+    <div class="safety-box">
+      <span style="font-size:1.3rem">⚠️</span>
+      <p data-i18n="safetyText">
+        <strong>AI decision support only — not a veterinary diagnosis.</strong>
+        Serious cases should always be referred to qualified veterinary professionals.
+      </p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="brand">🐄 AwoVet Offline</div>
+    <p data-i18n="footerText">Livestock Health Support for the Field</p>
+    <p class="challenge">Built for the Africa Deep Tech Challenge 2026</p>
+  </footer>
+
+  <script>
+    // Toggle logic
+    function setupToggle(toggleId, dotId) {
+      const toggle = document.getElementById(toggleId);
+      const dot = document.getElementById(dotId);
+      if (!toggle) return;
+      toggle.addEventListener('click', () => {
+        const isOn = toggle.classList.toggle('on');
+        if (dot) dot.classList.toggle('on', isOn);
+        updateStatus();
+      });
+    }
+
+    function updateStatus() {
+      const toggles = document.querySelectorAll('.toggle');
+      const active = Array.from(toggles).filter(t => t.classList.contains('on')).length;
+      const btn = document.getElementById('statusBtn');
+      if (!btn) return;
+      if (active === 0) {
+        btn.textContent = 'No Models Active';
+        btn.style.background = '#475569';
+      } else if (active === toggles.length) {
+        btn.textContent = 'All Systems Ready ✓';
+        btn.style.background = 'linear-gradient(135deg, #14b8a6, #0d9488)';
+      } else {
+        btn.textContent = active + ' Model' + (active > 1 ? 's' : '') + ' Active';
+      }
+    }
+
+    setupToggle('toggle1', 'dot1');
+    setupToggle('toggle2', 'dot2');
+    setupToggle('toggle3', 'dot3');
+
+    // ========== LANGUAGE SYSTEM ==========
+    const translations = {
+      en: {
+        home: "Home",
+        newCase: "New Case",
+        savedCases: "Saved Cases",
+        knowledge: "Knowledge",
+        settings: "Settings",
+        startNewCase: "Start New Case",
+        exploreFeatures: "Explore Features",
+        heroSub: "Field livestock-health support for Ethiopian animal-health extension workers. Record cases, assess risk and generate referral reports — completely offline.",
+        recentCases: "Recent Cases",
+        localAI: "Local AI Models",
+        systemStatus: "System Status",
+        mode: "Mode",
+        cases: "Cases",
+        followUps: "Follow-ups",
+        highRisk: "High Risk",
+        featuresTitle: "Built for the Field",
+        featuresSub: "Everything an animal-health extension worker needs — running entirely offline.",
+        feat1Title: "Offline AI Assistant",
+        feat1Desc: "Runs locally without cloud APIs. Instant guidance even when the network is completely down.",
+        feat2Title: "Risk Assessment",
+        feat2Desc: "Clear safety rules and triage that quickly flag high-risk cattle, goat and sheep cases.",
+        feat3Title: "Knowledge Retrieval",
+        feat3Desc: "Local veterinary knowledge base with trusted guidance for common field conditions.",
+        feat4Title: "Referral Reports",
+        feat4Desc: "Generate structured reports ready for qualified veterinary professionals.",
+        feat5Title: "Multi-Species Support",
+        feat5Desc: "Built for cattle, goats and sheep — the backbone of Ethiopian livestock systems.",
+        feat6Title: "Rural Ready",
+        feat6Desc: "Designed for low-connectivity environments and low-resource laptops.",
+        whyText: "Many livestock workers operate with limited internet, limited veterinary access and limited laboratory support. AwoVet Offline puts practical decision support directly on a laptop — so extension workers can protect herds and act faster.",
+        safetyText: "AI decision support only — not a veterinary diagnosis. Serious cases should always be referred to qualified veterinary professionals.",
+        footerText: "Livestock Health Support for the Field"
+      },
+      am: {
+        home: "መነሻ",
+        newCase: "አዲስ ጉዳይ",
+        savedCases: "የተቀመጡ ጉዳዮች",
+        knowledge: "እውቀት",
+        settings: "ቅንብሮች",
+        startNewCase: "አዲስ ጉዳይ ጀምር",
+        exploreFeatures: "ባህሪያትን ይመልከቱ",
+        heroSub: "ለኢትዮጵያ የእንስሳት ጤና የማራዘሚያ ሰራተኞች የሜዳ ድጋፍ። ጉዳዮችን መዝግብ፣ አደጋ ገምግም እና የሪፈራል ሪፖርቶችን ፍጠር — ሙሉ በሙሉ ከመስመር ውጭ።",
+        recentCases: "የቅርብ ጊዜ ጉዳዮች",
+        localAI: "የአካባቢ AI ሞዴሎች",
+        systemStatus: "የስርዓት ሁኔታ",
+        mode: "ሁነታ",
+        cases: "ጉዳዮች",
+        followUps: "ክትትሎች",
+        highRisk: "ከፍተኛ አደጋ",
+        featuresTitle: "ለሜዳ የተሰራ",
+        featuresSub: "የእንስሳት ጤና የማራዘሚያ ሰራተኛ የሚያስፈልገው ሁሉ — ሙሉ በሙሉ ከመስመር ውጭ።",
+        feat1Title: "ከመስመር ውጭ AI ረዳት",
+        feat1Desc: "ያለ ክላውድ API በአካባቢ ይሰራል። ኔትወርኩ ሙሉ በሙሉ ቢቆምም ፈጣን መመሪያ።",
+        feat2Title: "የአደጋ ግምገማ",
+        feat2Desc: "ከፍተኛ አደጋ ያላቸውን የከብት፣ ፍየል እና በግ ጉዳዮች በፍጥነት የሚለይ ግልጽ የደህንነት ህጎች።",
+        feat3Title: "የእውቀት ማግኛ",
+        feat3Desc: "ለተለመዱ የሜዳ ሁኔታዎች የታመነ መመሪያ ያለው የአካባቢ የእንስሳት ህክምና እውቀት ቋት።",
+        feat4Title: "የሪፈራል ሪፖርቶች",
+        feat4Desc: "ለብቁ የእንስሳት ህክምና ባለሙያዎች ዝግጁ የሆኑ መዋቅራዊ ሪፖርቶችን ይፍጠሩ።",
+        feat5Title: "ባለብዙ ዝርያ ድጋፍ",
+        feat5Desc: "ለከብቶች፣ ፍየሎች እና በጎች የተሰራ — የኢትዮጵያ የእንስሳት ስርዓት አጥንት።",
+        feat6Title: "ለገጠር ዝግጁ",
+        feat6Desc: "ለዝቅተኛ ግንኙነት አካባቢዎች እና ዝቅተኛ ሀብት ላፕቶፖች የተዘጋጀ።",
+        whyText: "ብዙ የእንስሳት ሰራተኞች በተገደበ ኢንተርኔት፣ በተገደበ የእንስሳት ህክምና አገልግሎት እና በተገደበ የላቦራቶሪ ድጋፍ ይሰራሉ። AwoVet Offline ተግባራዊ የውሳኔ ድጋፍን በቀጥታ በላፕቶፕ ላይ ያስቀምጣል።",
+        safetyText: "የ AI ውሳኔ ድጋፍ ብቻ — የእንስሳት ህክምና ምርመራ አይደለም። ከባድ ጉዳዮች ሁልጊዜ ወደ ብቁ የእንስሳት ህክምና ባለሙያዎች መላክ አለባቸው።",
+        footerText: "ለሜዳ የእንስሳት ጤና ድጋፍ"
+      }
+    };
+
+    let currentLang = localStorage.getItem('awovet_lang') || 'en';
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('awovet_lang', lang);
+      applyTranslations();
+      updateLangButtons();
+    }
+
+    function t(key) {
+      return translations[currentLang][key] || translations.en[key] || key;
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t(key)) el.textContent = t(key);
+      });
+    }
+
+    function updateLangButtons() {
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTranslations();
+      updateLangButtons();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Case — AwoVet Offline</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-white: #ffffff;
+      --blue: #2563eb;
+      --teal: #0d9488;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .nav {
+      padding: 16px 40px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, #0d9488, #2563eb);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .nav-links a:hover,
+    .nav-links a.active { color: var(--blue); }
+    .offline-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #047857;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .offline-badge .dot {
+      width: 7px;
+      height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+    .lang-switch {
+      display: flex;
+      background: #f1f5f9;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--blue);
+      color: #fff;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+    .back-link:hover { color: var(--blue); }
+    .page-header { margin-bottom: 32px; }
+    .page-header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+    .page-header p { color: var(--text-muted); }
+    .step {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    }
+    .step-number {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--teal);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .step-title {
+      font-size: 1.25rem;
+      font-weight: 650;
+      margin-bottom: 22px;
+      color: var(--text);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .form-grid.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .full-width { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 7px;
+      color: #334155;
+    }
+    label .required { color: #ef4444; }
+    input, select, textarea {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+    .number-input {
+      display: flex;
+      align-items: center;
+    }
+    .number-input button {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 42px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .number-input button:first-child {
+      border-radius: 10px 0 0 10px;
+    }
+    .number-input button:last-child {
+      border-radius: 0 10px 10px 0;
+    }
+    .number-input input {
+      border-radius: 0;
+      text-align: center;
+      border-left: none;
+      border-right: none;
+    }
+    .symptoms-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .symptom-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .symptom-item:hover { border-color: #93c5fd; }
+    .symptom-item.selected {
+      border-color: var(--blue);
+      background: #eff6ff;
+    }
+    .symptom-item input {
+      width: auto;
+      accent-color: var(--blue);
+    }
+    .risk-result {
+      display: none;
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 1px solid;
+    }
+    .risk-result.show { display: block; }
+    .risk-result.low {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+    .risk-result.medium {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+    .risk-result.high {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+    .risk-result h3 {
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .btn {
+      padding: 13px 26px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37,99,235,0.25);
+    }
+    .btn-primary:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #f8fafc; }
+    @media (max-width: 700px) {
+      .form-grid, .form-grid.three, .symptoms-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-mark">🐄</div>
+        AwoVet Offline
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" data-i18n="home">Home</a></li>
+        <li><a href="new-case.html" class="active" data-i18n="newCase">New Case</a></li>
+        <li><a href="cases.html" data-i18n="savedCases">Saved Cases</a></li>
+        <li><a href="knowledge.html" data-i18n="knowledge">Knowledge</a></li>
+        <li><a href="settings.html" data-i18n="settings">Settings</a></li>
+      </ul>
+      <div class="nav-right">
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
+          <button class="lang-btn" data-lang="am" onclick="setLanguage('am')">አማ</button>
+        </div>
+        <div class="offline-badge">
+          <span class="dot"></span>
+          <span data-i18n="offlineMode">Offline Mode</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <a href="index.html" class="back-link" data-i18n="backToHome">← Back to home</a>
+
+    <div class="page-header">
+      <h1 data-i18n="newCaseTitle">New Livestock Case</h1>
+      <p data-i18n="newCaseSub">Record what you’re seeing in the field — fully offline.</p>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step">
+      <div class="step-number" data-i18n="step1">Step 1</div>
+      <div class="step-title" data-i18n="ownerLocation">Owner and Location</div>
+      <div class="form-grid">
+        <div>
+          <label><span data-i18n="ownerName">Owner name or local ID</span> <span class="required">*</span></label>
+          <input type="text" id="owner" data-i18n-placeholder="ownerPlaceholder" placeholder="e.g. Abebe or local ID">
+        </div>
+        <div>
+          <label data-i18n="kebele">Kebele</label>
+          <input type="text" id="kebele" data-i18n-placeholder="kebelePlaceholder" placeholder="Kebele name">
+        </div>
+        <div>
+          <label><span data-i18n="region">Region</span> <span class="required">*</span></label>
+          <select id="region">
+            <option value="Oromia">Oromia</option>
+            <option value="Amhara">Amhara</option>
+            <option value="SNNPR">SNNPR</option>
+            <option value="Tigray">Tigray</option>
+            <option value="Somali">Somali</option>
+            <option value="Afar">Afar</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label data-i18n="gps">GPS coordinates (optional)</label>
+          <input type="text" id="gps" data-i18n-placeholder="gpsPlaceholder" placeholder="e.g. 9.0301, 38.7400">
+        </div>
+        <div>
+          <label data-i18n="zone">Zone</label>
+          <input type="text" id="zone" data-i18n-placeholder="zonePlaceholder" placeholder="Zone">
+        </div>
+        <div>
+          <label data-i18n="production">Production system</label>
+          <select id="production">
+            <option value="Pastoral">Pastoral</option>
+            <option value="Agro-pastoral">Agro-pastoral</option>
+            <option value="Mixed crop-livestock">Mixed crop-livestock</option>
+            <option value="Intensive">Intensive</option>
+          </select>
+        </div>
+        <div class="full-width">
+          <label><span data-i18n="woreda">Woreda</span> <span class="required">*</span></label>
+          <input type="text" id="woreda" data-i18n-placeholder="woredaPlaceholder" placeholder="Woreda name">
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step">
+      <div class="step-number" data-i18n="step2">Step 2</div>
+      <div class="step-title" data-i18n="herdInfo">Herd Information</div>
+      <div class="form-grid three">
+        <div>
+          <label><span data-i18n="species">Species</span> <span class="required">*</span></label>
+          <select id="species">
+            <option value="Cattle">Cattle</option>
+            <option value="Goat">Goat</option>
+            <option value="Sheep">Sheep</option>
+          </select>
+        </div>
+        <div>
+          <label><span data-i18n="herdSize">Herd size</span> <span class="required">*</span></label>
+          <div class="number-input">
+            <button type="button" onclick="changeNumber('herdSize', -1)">−</button>
+            <input type="number" id="herdSize" value="0" min="0">
+            <button type="button" onclick="changeNumber('herdSize', 1)">+</button>
+          </div>
+        </div>
+        <div>
+          <label data-i18n="sex">Sex (optional)</label>
+          <select id="sex">
+            <option value="Not recorded">Not recorded</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Mixed">Mixed</option>
+          </select>
+        </div>
+        <div>
+          <label data-i18n="breed">Breed (optional)</label>
+          <input type="text" id="breed" data-i18n-placeholder="breedPlaceholder" placeholder="e.g. Boran, Local">
+        </div>
+        <div>
+          <label><span data-i18n="numSick">Number sick</span> <span class="required">*</span></label>
+          <div class="number-input">
+            <button type="button" onclick="changeNumber('numSick', -1)">−</button>
+            <input type="number" id="numSick" value="0" min="0">
+            <button type="button" onclick="changeNumber('numSick', 1)">+</button>
+          </div>
+        </div>
+        <div>
+          <label data-i18n="movement">Recent movement of the herd</label>
+          <select id="movement">
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+        <div>
+          <label data-i18n="ageGroup">Age group</label>
+          <select id="ageGroup">
+            <option value="Young (under 1 year)">Young (under 1 year)</option>
+            <option value="Adult">Adult</option>
+            <option value="Mixed ages">Mixed ages</option>
+          </select>
+        </div>
+        <div>
+          <label data-i18n="numDead">Number dead</label>
+          <div class="number-input">
+            <button type="button" onclick="changeNumber('numDead', -1)">−</button>
+            <input type="number" id="numDead" value="0" min="0">
+            <button type="button" onclick="changeNumber('numDead', 1)">+</button>
+          </div>
+        </div>
+        <div>
+          <label data-i18n="vaccination">Recent vaccination</label>
+          <select id="vaccination">
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+            <option value="Unknown">Unknown</option>
+          </select>
+        </div>
+        <div>
+          <label data-i18n="treatment">Previous treatment given (if any)</label>
+          <input type="text" id="treatment" data-i18n-placeholder="treatmentPlaceholder" placeholder="e.g. None, or drug name">
+        </div>
+        <div>
+          <label data-i18n="contact">Contact with other herds</label>
+          <select id="contact">
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+            <option value="Unknown">Unknown</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step">
+      <div class="step-number" data-i18n="step3">Step 3</div>
+      <div class="step-title" data-i18n="symptoms">Symptoms</div>
+      <div style="margin-bottom: 18px;">
+        <label><span data-i18n="mainComplaint">Main complaint</span> <span class="required">*</span></label>
+        <input type="text" id="mainComplaint" data-i18n-placeholder="mainComplaintPlaceholder" placeholder="Describe the main problem in a sentence or two">
+      </div>
+
+      <label style="margin-bottom: 10px;" data-i18n="observedSigns">Observed signs</label>
+      <div class="symptoms-grid" id="symptoms">
+        <label class="symptom-item"><input type="checkbox" value="Diarrhea"> <span data-i18n="symptom_diarrhea">Diarrhea</span></label>
+        <label class="symptom-item"><input type="checkbox" value="Weight Loss"> <span data-i18n="symptom_weight_loss">Weight Loss</span></label>
+        <label class="symptom-item"><input type="checkbox" value="Respiratory Signs"> <span data-i18n="symptom_respiratory">Respiratory Signs</span></label>
+        <label class="symptom-item"><input type="checkbox" value="Fever"> <span data-i18n="symptom_fever">Fever</span></label>
+        <label class="symptom-item"><input type="checkbox" value="Lameness"> <span data-i18n="symptom_lameness">Lameness</span></label>
+        <label class="symptom-item"><input type="checkbox" value="Skin Lesions"> <span data-i18n="symptom_skin">Skin Lesions</span></label>
+        <label class="symptom-item"><input type="checkbox" value="Loss of Appetite"> <span data-i18n="symptom_appetite">Loss of Appetite</span></label>
+        <label class="symptom-item"><input type="checkbox" value="Abortion"> <span data-i18n="symptom_abortion">Abortion</span></label>
+        <label class="symptom-item"><input type="checkbox" value="Coughing"> <span data-i18n="symptom_coughing">Coughing</span></label>
+        <label class="symptom-item"><input type="checkbox" value="Nasal Discharge"> <span data-i18n="symptom_nasal">Nasal Discharge</span></label>
+        <label class="symptom-item"><input type="checkbox" value="Weakness"> <span data-i18n="symptom_weakness">Weakness</span></label>
+        <label class="symptom-item"><input type="checkbox" value="Sudden Death"> <span data-i18n="symptom_sudden_death">Sudden Death</span></label>
+        <label class="symptom-item"><input type="checkbox" value="Breathing Difficulty"> <span data-i18n="symptom_breathing">Breathing Difficulty</span></label>
+      </div>
+
+      <div class="risk-result" id="riskResult">
+        <h3 id="riskTitle">Risk Level</h3>
+        <p id="riskMessage"></p>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="assessAndSave()" data-i18n="assessSave">Assess Risk & Save Case</button>
+      <a href="cases.html" class="btn btn-secondary" data-i18n="viewSaved">View Saved Cases</a>
+    </div>
+  </div>
+
+  <script>
+    function changeNumber(id, delta) {
+      const input = document.getElementById(id);
+      let val = parseInt(input.value) || 0;
+      val = Math.max(0, val + delta);
+      input.value = val;
+    }
+
+    document.querySelectorAll('.symptom-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        if (e.target.tagName !== 'INPUT') {
+          const cb = item.querySelector('input');
+          cb.checked = !cb.checked;
+        }
+        item.classList.toggle('selected', item.querySelector('input').checked);
+      });
+    });
+
+    function assessAndSave() {
+      const species = document.getElementById('species').value;
+      const symptoms = Array.from(document.querySelectorAll('#symptoms input:checked')).map(c => c.value);
+      const numSick = parseInt(document.getElementById('numSick').value) || 0;
+      const numDead = parseInt(document.getElementById('numDead').value) || 0;
+      const herdSize = parseInt(document.getElementById('herdSize').value) || 0;
+      const mainComplaint = document.getElementById('mainComplaint').value.trim();
+      const movement = document.getElementById('movement').value;
+      const vaccination = document.getElementById('vaccination').value;
+      const contact = document.getElementById('contact').value;
+      const ageGroup = document.getElementById('ageGroup').value;
+
+      let score = 0;
+      score += symptoms.length * 1.2;
+
+      const criticalSymptoms = {
+        Cattle: ["Sudden Death", "Abortion", "Respiratory Signs", "Fever", "Breathing Difficulty"],
+        Goat: ["Sudden Death", "Abortion", "Respiratory Signs", "Diarrhea", "Weakness", "Breathing Difficulty"],
+        Sheep: ["Sudden Death", "Abortion", "Respiratory Signs", "Weakness", "Breathing Difficulty"]
+      };
+
+      const highRiskList = criticalSymptoms[species] || criticalSymptoms.Cattle;
+      highRiskList.forEach(sym => {
+        if (symptoms.includes(sym)) score += 3.5;
+      });
+
+      if (symptoms.includes("Respiratory Signs") && symptoms.includes("Fever")) score += 2.5;
+      if (symptoms.includes("Breathing Difficulty")) score += 3;
+      if (symptoms.includes("Diarrhea") && symptoms.includes("Weakness")) score += 2;
+      if (symptoms.includes("Abortion") && numSick > 1) score += 3;
+      if (numDead > 0) score += numDead * 4;
+
+      if (herdSize > 0) {
+        const sickRatio = numSick / herdSize;
+        if (sickRatio >= 0.4) score += 4;
+        else if (sickRatio >= 0.2) score += 2.5;
+        else if (numSick >= 5) score += 1.5;
+      } else if (numSick >= 5) {
+        score += 2;
+      }
+
+      if (ageGroup.includes("Young") && (symptoms.includes("Diarrhea") || symptoms.includes("Weakness") || symptoms.includes("Respiratory Signs") || symptoms.includes("Breathing Difficulty"))) {
+        score += 2.5;
+      }
+
+      if (movement === "Yes") score += 1.5;
+      if (contact === "Yes") score += 1.5;
+      if (vaccination === "No" && (symptoms.includes("Respiratory Signs") || symptoms.includes("Sudden Death") || symptoms.includes("Breathing Difficulty"))) {
+        score += 1.5;
+      }
+
+      const complaint = mainComplaint.toLowerCase();
+      if (complaint.includes("dying") || complaint.includes("death") || complaint.includes("sudden") || complaint.includes("breathing") ||
+          complaint.includes("ሞት") || complaint.includes("መተንፈስ") || complaint.includes("ድንገተኛ")) {
+        score += 3;
+      }
+
+      let risk, riskClass, message, action;
+
+      if (score >= 14 || numDead >= 3 || (symptoms.includes("Sudden Death") && numDead > 0)) {
+        risk = t('riskHigh');
+        riskClass = "high";
+        message = t('msgHigh');
+        action = t('actionHigh');
+      } else if (score >= 8) {
+        risk = t('riskMedium');
+        riskClass = "medium";
+        message = t('msgMedium');
+        action = t('actionMedium');
+      } else {
+        risk = t('riskLow');
+        riskClass = "low";
+        message = t('msgLow');
+        action = t('actionLow');
+      }
+
+      const resultBox = document.getElementById('riskResult');
+      resultBox.className = `risk-result show ${riskClass}`;
+      document.getElementById('riskTitle').textContent = risk;
+      document.getElementById('riskMessage').innerHTML = `
+        ${message}<br><br>
+        <strong>${t('recommendedAction')}:</strong> ${action}
+      `;
+
+      const caseData = {
+        id: Date.now(),
+        date: new Date().toISOString(),
+        owner: document.getElementById('owner').value || "Unknown",
+        kebele: document.getElementById('kebele').value,
+        region: document.getElementById('region').value,
+        woreda: document.getElementById('woreda').value,
+        zone: document.getElementById('zone').value,
+        gps: document.getElementById('gps').value,
+        production: document.getElementById('production').value,
+        species,
+        herdSize,
+        sex: document.getElementById('sex').value,
+        breed: document.getElementById('breed').value,
+        numSick,
+        numDead,
+        movement,
+        ageGroup,
+        vaccination,
+        treatment: document.getElementById('treatment').value,
+        contact,
+        mainComplaint,
+        symptoms,
+        risk: riskClass === 'high' ? 'High' : riskClass === 'medium' ? 'Medium' : 'Low',
+        message,
+        action,
+        score: Math.round(score * 10) / 10
+      };
+
+      const cases = JSON.parse(localStorage.getItem('awovet_cases') || '[]');
+      cases.unshift(caseData);
+      localStorage.setItem('awovet_cases', JSON.stringify(cases));
+
+      const btn = document.querySelector('.btn-primary');
+      btn.textContent = t('caseSaved');
+      setTimeout(() => {
+        btn.textContent = t('assessSave');
+      }, 2500);
+    }
+
+    // ========== COMPLETE LANGUAGE SYSTEM ==========
+    const translations = {
+      en: {
+        home: "Home",
+        newCase: "New Case",
+        savedCases: "Saved Cases",
+        knowledge: "Knowledge",
+        settings: "Settings",
+        offlineMode: "Offline Mode",
+        backToHome: "← Back to home",
+        newCaseTitle: "New Livestock Case",
+        newCaseSub: "Record what you’re seeing in the field — fully offline.",
+        step1: "Step 1",
+        ownerLocation: "Owner and Location",
+        step2: "Step 2",
+        herdInfo: "Herd Information",
+        step3: "Step 3",
+        symptoms: "Symptoms",
+        ownerName: "Owner name or local ID",
+        kebele: "Kebele",
+        region: "Region",
+        gps: "GPS coordinates (optional)",
+        zone: "Zone",
+        production: "Production system",
+        woreda: "Woreda",
+        species: "Species",
+        herdSize: "Herd size",
+        sex: "Sex (optional)",
+        breed: "Breed (optional)",
+        numSick: "Number sick",
+        movement: "Recent movement of the herd",
+        ageGroup: "Age group",
+        numDead: "Number dead",
+        vaccination: "Recent vaccination",
+        treatment: "Previous treatment given (if any)",
+        contact: "Contact with other herds",
+        mainComplaint: "Main complaint",
+        observedSigns: "Observed signs",
+        assessSave: "Assess Risk & Save Case",
+        viewSaved: "View Saved Cases",
+        caseSaved: "✓ Case Saved Successfully",
+        symptom_diarrhea: "Diarrhea",
+        symptom_weight_loss: "Weight Loss",
+        symptom_respiratory: "Respiratory Signs",
+        symptom_fever: "Fever",
+        symptom_lameness: "Lameness",
+        symptom_skin: "Skin Lesions",
+        symptom_appetite: "Loss of Appetite",
+        symptom_abortion: "Abortion",
+        symptom_coughing: "Coughing",
+        symptom_nasal: "Nasal Discharge",
+        symptom_weakness: "Weakness",
+        symptom_sudden_death: "Sudden Death",
+        symptom_breathing: "Breathing Difficulty",
+        ownerPlaceholder: "e.g. Abebe or local ID",
+        kebelePlaceholder: "Kebele name",
+        woredaPlaceholder: "Woreda name",
+        zonePlaceholder: "Zone",
+        breedPlaceholder: "e.g. Boran, Local",
+        treatmentPlaceholder: "e.g. None, or drug name",
+        gpsPlaceholder: "e.g. 9.0301, 38.7400",
+        mainComplaintPlaceholder: "Describe the main problem in a sentence or two",
+        riskHigh: "High Risk",
+        riskMedium: "Medium Risk",
+        riskLow: "Low Risk",
+        msgHigh: "High risk of serious or rapidly spreading disease. Immediate referral to a veterinary professional is strongly recommended.",
+        msgMedium: "Significant concern. Closer monitoring and early veterinary advice are advised. Prepare for possible referral.",
+        msgLow: "Currently low risk. Continue supportive care and close observation. Recheck in 24–48 hours.",
+        actionHigh: "Refer urgently. Separate affected animals. Do not open carcasses if anthrax is possible.",
+        actionMedium: "Monitor twice daily. Isolate sick animals if possible. Consider treatment under guidance.",
+        actionLow: "Provide clean water, rest, and good nutrition. Reassess if signs worsen or more animals become sick.",
+        recommendedAction: "Recommended action"
+      },
+      am: {
+        home: "መነሻ",
+        newCase: "አዲስ ጉዳይ",
+        savedCases: "የተቀመጡ ጉዳዮች",
+        knowledge: "እውቀት",
+        settings: "ቅንብሮች",
+        offlineMode: "ከመስመር ውጭ",
+        backToHome: "← ወደ መነሻ ተመለስ",
+        newCaseTitle: "አዲስ የእንስሳት ጉዳይ",
+        newCaseSub: "በሜዳ ላይ የሚታየውን ይመዝግቡ — ሙሉ በሙሉ ከመስመር ውጭ።",
+        step1: "ደረጃ 1",
+        ownerLocation: "ባለቤት እና አካባቢ",
+        step2: "ደረጃ 2",
+        herdInfo: "የመንጋ መረጃ",
+        step3: "ደረጃ 3",
+        symptoms: "ምልክቶች",
+        ownerName: "የባለቤት ስም ወይም የአካባቢ መታወቂያ",
+        kebele: "ቀበሌ",
+        region: "ክልል",
+        gps: "GPS መጋጠሚያዎች (አማራጭ)",
+        zone: "ዞን",
+        production: "የምርት ስርዓት",
+        woreda: "ወረዳ",
+        species: "ዝርያ",
+        herdSize: "የመንጋ ቁጥር",
+        sex: "ጾታ (አማራጭ)",
+        breed: "ዘር (አማራጭ)",
+        numSick: "የታመሙ ቁጥር",
+        movement: "የቅርብ ጊዜ የመንጋ እንቅስቃሴ",
+        ageGroup: "የእድሜ ቡድን",
+        numDead: "የሞቱ ቁጥር",
+        vaccination: "የቅርብ ጊዜ ክትባት",
+        treatment: "ቀደም ሲል የተሰጠ ህክምና (ካለ)",
+        contact: "ከሌሎች መንጋዎች ጋር ግንኙነት",
+        mainComplaint: "ዋና ቅሬታ",
+        observedSigns: "የታዩ ምልክቶች",
+        assessSave: "አደጋ ገምግም እና ጉዳይ አስቀምጥ",
+        viewSaved: "የተቀመጡ ጉዳዮችን ተመልከት",
+        caseSaved: "✓ ጉዳዩ በተሳካ ሁኔታ ተቀምጧል",
+        symptom_diarrhea: "ተቅማጥ",
+        symptom_weight_loss: "ክብደት መቀነስ",
+        symptom_respiratory: "የመተንፈሻ ምልክቶች",
+        symptom_fever: "ትኩሳት",
+        symptom_lameness: "ማንከስ",
+        symptom_skin: "የቆዳ ቁስሎች",
+        symptom_appetite: "የምግብ ፍላጎት ማጣት",
+        symptom_abortion: "ፅንስ ማስወረድ",
+        symptom_coughing: "ሳል",
+        symptom_nasal: "ከአፍንጫ መውጣት",
+        symptom_weakness: "ድክመት",
+        symptom_sudden_death: "ድንገተኛ ሞት",
+        symptom_breathing: "የመተንፈስ ችግር",
+        ownerPlaceholder: "ለምሳሌ፡ አበበ ወይም የአካባቢ መታወቂያ",
+        kebelePlaceholder: "የቀበሌ ስም",
+        woredaPlaceholder: "የወረዳ ስም",
+        zonePlaceholder: "ዞን",
+        breedPlaceholder: "ለምሳሌ፡ ቦራን፣ የአካባቢ",
+        treatmentPlaceholder: "ለምሳሌ፡ ምንም፣ ወይም የመድሃኒት ስም",
+        gpsPlaceholder: "ለምሳሌ፡ 9.0301, 38.7400",
+        mainComplaintPlaceholder: "ዋናውን ችግር በአንድ ወይም ሁለት ዓረፍተ ነገር ይግለጹ",
+        riskHigh: "ከፍተኛ አደጋ",
+        riskMedium: "መካከለኛ አደጋ",
+        riskLow: "ዝቅተኛ አደጋ",
+        msgHigh: "ከባድ ወይም በፍጥነት የሚሰራጭ በሽታ ከፍተኛ አደጋ አለው። ወደ የእንስሳት ህክምና ባለሙያ በአስቸኳይ ማስተላለፍ በጣም ይመከራል።",
+        msgMedium: "ከፍተኛ ስጋት አለ። የበለጠ ቅርበት ያለው ክትትል እና ቀድሞ የእንስሳት ህክምና ምክር ይመከራል። ለማስተላለፍ ይዘጋጁ።",
+        msgLow: "በአሁኑ ጊዜ ዝቅተኛ አደጋ። የድጋፍ እንክብካቤን እና ቅርበት ያለው ክትትል ይቀጥሉ። በ24–48 ሰዓታት ውስጥ እንደገና ይፈትሹ።",
+        actionHigh: "በአስቸኳይ ያስተላልፉ። የታመሙ እንስሳትን ይለዩ። አንትራክስ ሊሆን የሚችል ከሆነ ሬሳዎችን አይክፈቱ።",
+        actionMedium: "በቀን ሁለት ጊዜ ይከታተሉ። ከተቻለ የታመሙ እንስሳትን ይለዩ። በመመሪያ ስር ህክምና ያስቡ።",
+        actionLow: "ንጹህ ውሃ፣ እረፍት እና ጥሩ ምግብ ይስጡ። ምልክቶች ከባሱ ወይም ተጨማሪ እንስሳት ከታመሙ እንደገና ይገምግሙ።",
+        recommendedAction: "የሚመከር እርምጃ"
+      }
+    };
+
+    let currentLang = localStorage.getItem('awovet_lang') || 'en';
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('awovet_lang', lang);
+      applyTranslations();
+      updateLangButtons();
+    }
+
+    function t(key) {
+      return translations[currentLang][key] || translations.en[key] || key;
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t(key)) el.textContent = t(key);
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (t(key)) el.placeholder = t(key);
+      });
+    }
+
+    function updateLangButtons() {
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTranslations();
+      updateLangButtons();
+    });
+  </script>
+</body>
+</html>

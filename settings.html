@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — AwoVet Offline</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-white: #ffffff;
+      --blue: #2563eb;
+      --teal: #0d9488;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .nav {
+      padding: 16px 40px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, #0d9488, #2563eb);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active { color: var(--blue); }
+
+    .offline-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #047857;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .offline-badge .dot {
+      width: 7px;
+      height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+
+    .lang-switch {
+      display: flex;
+      background: #f1f5f9;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .page-header {
+      margin-bottom: 36px;
+    }
+
+    .page-header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--teal);
+      margin-bottom: 16px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.95rem;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-row .label {
+      color: var(--text-muted);
+    }
+
+    .info-row .value {
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .status-on {
+      color: #047857;
+    }
+
+    .btn {
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    .about-text {
+      font-size: 0.95rem;
+      color: #475569;
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+
+    .challenge-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #047857;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
+
+    .warning-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 0.9rem;
+      color: #92400e;
+      margin-top: 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 700px) {
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-mark">🐄</div>
+        AwoVet Offline
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" data-i18n="home">Home</a></li>
+        <li><a href="new-case.html" data-i18n="newCase">New Case</a></li>
+        <li><a href="cases.html" data-i18n="savedCases">Saved Cases</a></li>
+        <li><a href="knowledge.html" data-i18n="knowledge">Knowledge</a></li>
+        <li><a href="settings.html" class="active" data-i18n="settings">Settings</a></li>
+      </ul>
+      <div class="nav-right">
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
+          <button class="lang-btn" data-lang="am" onclick="setLanguage('am')">አማ</button>
+        </div>
+        <div class="offline-badge">
+          <span class="dot"></span>
+          <span data-i18n="offlineMode">Offline Mode</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1 data-i18n="settingsTitle">Settings & About</h1>
+      <p data-i18n="settingsSub">System status, data management and project information</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-i18n="systemStatus">System Status</div>
+      <div class="info-row">
+        <span class="label" data-i18n="connection">Connection</span>
+        <span class="value status-on">🟢 <span data-i18n="fullyOffline">Fully Offline</span></span>
+      </div>
+      <div class="info-row">
+        <span class="label" data-i18n="localStorage">Local Storage</span>
+        <span class="value status-on" data-i18n="active">Active</span>
+      </div>
+      <div class="info-row">
+        <span class="label" data-i18n="casesStored">Cases Stored</span>
+        <span class="value" id="caseCount">0</span>
+      </div>
+      <div class="info-row">
+        <span class="label" data-i18n="appVersion">App Version</span>
+        <span class="value">1.0.0 (Offline)</span>
+      </div>
+      <div class="info-row">
+        <span class="label" data-i18n="targetPlatform">Target Platform</span>
+        <span class="value">ADTC Standard Laptop</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-i18n="dataManagement">Data Management</div>
+      <p class="about-text" style="margin-bottom:16px;" data-i18n="dataNote">
+        All cases are stored locally on this device using browser storage. No data is sent to any server.
+      </p>
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="exportCases()" data-i18n="exportCases">Export Cases (JSON)</button>
+        <button class="btn btn-danger" onclick="clearAllCases()" data-i18n="clearAll">Clear All Cases</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-i18n="aboutTitle">About AwoVet Offline</div>
+      <p class="about-text" data-i18n="about1">
+        AwoVet Offline is an AI-powered livestock health decision-support platform designed for Ethiopian animal-health extension workers and livestock professionals.
+      </p>
+      <p class="about-text" data-i18n="about2">
+        It runs completely offline on low-resource laptops and helps users record cases, assess risk, retrieve veterinary guidance, and generate referral reports for cattle, goats and sheep.
+      </p>
+      <div class="challenge-badge">
+        🏆 Built for the Africa Deep Tech Challenge 2026
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-i18n="hardwareTitle">Hardware Compliance</div>
+      <div class="info-row">
+        <span class="label" data-i18n="memoryCeiling">Memory Ceiling</span>
+        <span class="value">7 GB RAM max</span>
+      </div>
+      <div class="info-row">
+        <span class="label" data-i18n="targetCpu">Target CPU</span>
+        <span class="value">Intel i5 (10th–12th gen)</span>
+      </div>
+      <div class="info-row">
+        <span class="label" data-i18n="graphics">Graphics</span>
+        <span class="value">Integrated only</span>
+      </div>
+      <div class="info-row">
+        <span class="label" data-i18n="osTarget">OS Target</span>
+        <span class="value">Ubuntu 22.04 LTS</span>
+      </div>
+      <div class="warning-box" data-i18n="hardwareWarning">
+        This application is designed to stay well under the 7 GB RAM limit. Exceeding the limit results in automatic disqualification in the Africa Deep Tech Challenge 2026.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-i18n="disclaimerTitle">Important Disclaimer</div>
+      <p class="about-text" data-i18n="disclaimerText">
+        AwoVet Offline provides <strong>AI decision support only</strong>. It is not a veterinary diagnosis.
+        Serious cases should always be referred to qualified veterinary professionals.
+        Always combine system guidance with professional judgment and local clinical context.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function updateStats() {
+      const cases = JSON.parse(localStorage.getItem('awovet_cases') || '[]');
+      document.getElementById('caseCount').textContent = cases.length;
+    }
+
+    function clearAllCases() {
+      if (!confirm(t('confirmClear'))) return;
+      localStorage.removeItem('awovet_cases');
+      updateStats();
+      alert(t('cleared'));
+    }
+
+    function exportCases() {
+      const cases = JSON.parse(localStorage.getItem('awovet_cases') || '[]');
+      if (cases.length === 0) {
+        alert(t('noCasesExport'));
+        return;
+      }
+      const dataStr = JSON.stringify(cases, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `awovet-cases-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    const translations = {
+      en: {
+        home: "Home", newCase: "New Case", savedCases: "Saved Cases", knowledge: "Knowledge", settings: "Settings",
+        offlineMode: "Offline Mode",
+        settingsTitle: "Settings & About",
+        settingsSub: "System status, data management and project information",
+        systemStatus: "System Status",
+        connection: "Connection",
+        fullyOffline: "Fully Offline",
+        localStorage: "Local Storage",
+        active: "Active",
+        casesStored: "Cases Stored",
+        appVersion: "App Version",
+        targetPlatform: "Target Platform",
+        dataManagement: "Data Management",
+        dataNote: "All cases are stored locally on this device using browser storage. No data is sent to any server.",
+        exportCases: "Export Cases (JSON)",
+        clearAll: "Clear All Cases",
+        aboutTitle: "About AwoVet Offline",
+        about1: "AwoVet Offline is an AI-powered livestock health decision-support platform designed for Ethiopian animal-health extension workers and livestock professionals.",
+        about2: "It runs completely offline on low-resource laptops and helps users record cases, assess risk, retrieve veterinary guidance, and generate referral reports for cattle, goats and sheep.",
+        hardwareTitle: "Hardware Compliance",
+        memoryCeiling: "Memory Ceiling",
+        targetCpu: "Target CPU",
+        graphics: "Graphics",
+        osTarget: "OS Target",
+        hardwareWarning: "This application is designed to stay well under the 7 GB RAM limit. Exceeding the limit results in automatic disqualification in the Africa Deep Tech Challenge 2026.",
+        disclaimerTitle: "Important Disclaimer",
+        disclaimerText: "AwoVet Offline provides AI decision support only. It is not a veterinary diagnosis. Serious cases should always be referred to qualified veterinary professionals. Always combine system guidance with professional judgment and local clinical context.",
+        confirmClear: "Are you sure you want to delete ALL saved cases? This cannot be undone.",
+        cleared: "All cases have been cleared.",
+        noCasesExport: "No cases to export."
+      },
+      am: {
+        home: "መነሻ", newCase: "አዲስ ጉዳይ", savedCases: "የተቀመጡ ጉዳዮች", knowledge: "እውቀት", settings: "ቅንብሮች",
+        offlineMode: "ከመስመር ውጭ",
+        settingsTitle: "ቅንብሮች እና ስለ",
+        settingsSub: "የስርዓት ሁኔታ፣ የውሂብ አስተዳደር እና የፕሮጀክት መረጃ",
+        systemStatus: "የስርዓት ሁኔታ",
+        connection: "ግንኙነት",
+        fullyOffline: "ሙሉ በሙሉ ከመስመር ውጭ",
+        localStorage: "አካባቢያዊ ማከማቻ",
+        active: "ንቁ",
+        casesStored: "የተከማቹ ጉዳዮች",
+        appVersion: "የመተግበሪያ ስሪት",
+        targetPlatform: "የዒላማ መድረክ",
+        dataManagement: "የውሂብ አስተዳደር",
+        dataNote: "ሁሉም ጉዳዮች በዚህ መሣሪያ ላይ በአሳሽ ማከማቻ ይከማቻሉ። ምንም ውሂብ ወደ ሰርቨር አይላክም።",
+        exportCases: "ጉዳዮችን ላክ (JSON)",
+        clearAll: "ሁሉንም ጉዳዮች አጽዳ",
+        aboutTitle: "ስለ AwoVet Offline",
+        about1: "AwoVet Offline ለኢትዮጵያ የእንስሳት ጤና የማራዘሚያ ሰራተኞች እና የእንስሳት ባለሙያዎች የተዘጋጀ በ AI የሚሰራ የእንስሳት ጤና ውሳኔ ድጋፍ መድረክ ነው።",
+        about2: "በዝቅተኛ ሀብት ላፕቶፖች ላይ ሙሉ በሙሉ ከመስመር ውጭ ይሰራል እና ተጠቃሚዎች ጉዳዮችን እንዲመዘግቡ፣ አደጋ እንዲገመግሙ፣ የእንስሳት ህክምና መመሪያ እንዲያገኙ እና ለከብቶች፣ ፍየሎች እና በጎች የሪፈራል ሪፖርቶች እንዲያመነጩ ይረዳል።",
+        hardwareTitle: "የሃርድዌር ተስማሚነት",
+        memoryCeiling: "የማህደረ ትውስታ ገደብ",
+        targetCpu: "የዒላማ CPU",
+        graphics: "ግራፊክስ",
+        osTarget: "የስርዓተ ክወና ዒላማ",
+        hardwareWarning: "ይህ መተግበሪያ ከ 7 ጊባ ራም ገደብ በታች እንዲቆይ ተዘጋጅቷል። ገደቡን መሻገር በአፍሪካ ዲፕ ቴክ ቻሌንጅ 2026 ራስ-ሰር ብቁ አለመሆን ያስከትላል።",
+        disclaimerTitle: "አስፈላጊ ማስጠንቀቂያ",
+        disclaimerText: "AwoVet Offline የ AI ውሳኔ ድጋፍ ብቻ ያቀርባል። የእንስሳት ህክምና ምርመራ አይደለም። ከባድ ጉዳዮች ሁልጊዜ ወደ ብቁ የእንስሳት ህክምና ባለሙያዎች መላክ አለባቸው።",
+        confirmClear: "ሁሉንም የተቀመጡ ጉዳዮች መሰረዝ እርግጠኛ ነዎት? ይህ ሊመለስ አይችልም።",
+        cleared: "ሁሉም ጉዳዮች ተጽደዋል።",
+        noCasesExport: "ለመላክ ምንም ጉዳይ የለም።"
+      }
+    };
+
+    let currentLang = localStorage.getItem('awovet_lang') || 'en';
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('awovet_lang', lang);
+      applyTranslations();
+      updateLangButtons();
+    }
+
+    function t(key) {
+      return translations[currentLang][key] || translations.en[key] || key;
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t(key)) el.textContent = t(key);
+      });
+    }
+
+    function updateLangButtons() {
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTranslations();
+      updateLangButtons();
+      updateStats();
+    });
+  </script>
+</body>
+</html>

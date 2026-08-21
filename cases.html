@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saved Cases — AwoVet Offline</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-white: #ffffff;
+      --blue: #2563eb;
+      --teal: #0d9488;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Nav */
+    .nav {
+      padding: 16px 40px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, #0d9488, #2563eb);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active { color: var(--blue); }
+
+    .offline-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #047857;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .offline-badge .dot {
+      width: 7px;
+      height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+
+    .lang-switch {
+      display: flex;
+      background: #f1f5f9;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Main */
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .page-header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+    }
+
+    .btn {
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37,99,235,0.25);
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+    }
+
+    .btn-danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    /* Stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .stat-card .num {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .stat-card .label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Case List */
+    .cases-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .case-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 16px;
+      align-items: center;
+      transition: all 0.2s;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .case-card:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    }
+
+    .case-icon {
+      font-size: 1.8rem;
+      width: 48px;
+      height: 48px;
+      background: #f1f5f9;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .case-info h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .case-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .risk-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .risk-low { background: #d1fae5; color: #047857; }
+    .risk-medium { background: #fef3c7; color: #b45309; }
+    .risk-high { background: #fee2e2; color: #b91c1c; }
+
+    .case-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      background: var(--bg-white);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+
+    .empty-state .icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.5);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.25rem;
+      font-weight: 650;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.9rem;
+      gap: 16px;
+    }
+
+    .detail-row .label {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .detail-row .value {
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .action-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .action-box.high {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+    .action-box.medium {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+    .action-box.low {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    @media (max-width: 700px) {
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .case-card { grid-template-columns: auto 1fr; }
+      .case-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+        margin-top: 8px;
+      }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-mark">🐄</div>
+        AwoVet Offline
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" data-i18n="home">Home</a></li>
+        <li><a href="new-case.html" data-i18n="newCase">New Case</a></li>
+        <li><a href="cases.html" class="active" data-i18n="savedCases">Saved Cases</a></li>
+        <li><a href="knowledge.html" data-i18n="knowledge">Knowledge</a></li>
+        <li><a href="settings.html" data-i18n="settings">Settings</a></li>
+      </ul>
+      <div class="nav-right">
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
+          <button class="lang-btn" data-lang="am" onclick="setLanguage('am')">አማ</button>
+        </div>
+        <div class="offline-badge">
+          <span class="dot"></span>
+          <span data-i18n="offlineMode">Offline Mode</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1 data-i18n="savedCasesTitle">Saved Cases</h1>
+        <p data-i18n="savedCasesSub">All livestock cases recorded on this device</p>
+      </div>
+      <a href="new-case.html" class="btn btn-primary">+ <span data-i18n="newCase">New Case</span></a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="num" id="statTotal">0</div>
+        <div class="label" data-i18n="totalCases">Total Cases</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="statHigh" style="color:#b91c1c">0</div>
+        <div class="label" data-i18n="highRisk">High Risk</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="statMedium" style="color:#b45309">0</div>
+        <div class="label" data-i18n="mediumRiskLabel">Medium Risk</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="statLow" style="color:#047857">0</div>
+        <div class="label" data-i18n="lowRiskLabel">Low Risk</div>
+      </div>
+    </div>
+
+    <!-- Cases List -->
+    <div class="cases-list" id="casesList"></div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="icon">📋</div>
+      <h3 data-i18n="noCases">No cases recorded yet</h3>
+      <p>Start by recording your first livestock case in the field.</p>
+      <a href="new-case.html" class="btn btn-primary" data-i18n="recordFirst">Record First Case</a>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Case Details</h2>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div id="modalBody"></div>
+      <div style="margin-top:24px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="printReport()" data-i18n="generateReport">Generate Referral Report</button>
+        <button class="btn btn-secondary" onclick="closeModal()" data-i18n="close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const speciesEmoji = {
+      Cattle: "🐄",
+      Goat: "🐐",
+      Sheep: "🐑"
+    };
+
+    function loadCases() {
+      const cases = JSON.parse(localStorage.getItem('awovet_cases') || '[]');
+      const list = document.getElementById('casesList');
+      const empty = document.getElementById('emptyState');
+
+      document.getElementById('statTotal').textContent = cases.length;
+      document.getElementById('statHigh').textContent = cases.filter(c => c.risk === 'High').length;
+      document.getElementById('statMedium').textContent = cases.filter(c => c.risk === 'Medium').length;
+      document.getElementById('statLow').textContent = cases.filter(c => c.risk === 'Low').length;
+
+      if (cases.length === 0) {
+        list.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+
+      list.innerHTML = cases.map(c => {
+        const date = new Date(c.date).toLocaleDateString('en-GB', {
+          day: 'numeric', month: 'short', year: 'numeric'
+        });
+        const riskClass = c.risk === 'High' ? 'risk-high' : c.risk === 'Medium' ? 'risk-medium' : 'risk-low';
+        const title = c.mainComplaint || (c.symptoms && c.symptoms.length ? c.symptoms.slice(0, 2).join(', ') : 'Case');
+
+        return `
+          <div class="case-card">
+            <div class="case-icon">${speciesEmoji[c.species] || '🐄'}</div>
+            <div class="case-info">
+              <h3>${c.species} — ${title}</h3>
+              <div class="case-meta">
+                <span>${c.owner || 'Unknown'}</span>
+                <span>• ${c.woreda || c.region || '—'}</span>
+                <span>• ${date}</span>
+                <span>• Sick: ${c.numSick || 0}</span>
+                ${c.numDead > 0 ? `<span>• Dead: ${c.numDead}</span>` : ''}
+              </div>
+            </div>
+            <div class="case-actions">
+              <span class="risk-badge ${riskClass}">${c.risk}</span>
+              <button class="btn btn-secondary" style="padding:7px 12px;font-size:0.8rem;" onclick="viewCase(${c.id})">${t('view')}</button>
+              <button class="btn btn-danger" onclick="deleteCase(${c.id})">${t('delete')}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function viewCase(id) {
+      const cases = JSON.parse(localStorage.getItem('awovet_cases') || '[]');
+      const c = cases.find(x => x.id === id);
+      if (!c) return;
+
+      document.getElementById('modalTitle').textContent = `${c.species} Case — ${c.risk} Risk`;
+
+      const date = new Date(c.date).toLocaleString();
+      const actionClass = c.risk === 'High' ? 'high' : c.risk === 'Medium' ? 'medium' : 'low';
+
+      document.getElementById('modalBody').innerHTML = `
+        <div class="detail-row"><span class="label">Date</span><span class="value">${date}</span></div>
+        <div class="detail-row"><span class="label">Owner</span><span class="value">${c.owner || '—'}</span></div>
+        <div class="detail-row"><span class="label">Location</span><span class="value">${[c.woreda, c.kebele, c.region].filter(Boolean).join(', ') || '—'}</span></div>
+        <div class="detail-row"><span class="label">Species</span><span class="value">${c.species}</span></div>
+        <div class="detail-row"><span class="label">Herd Size</span><span class="value">${c.herdSize || 0}</span></div>
+        <div class="detail-row"><span class="label">Number Sick</span><span class="value">${c.numSick || 0}</span></div>
+        <div class="detail-row"><span class="label">Number Dead</span><span class="value">${c.numDead || 0}</span></div>
+        <div class="detail-row"><span class="label">Age Group</span><span class="value">${c.ageGroup || '—'}</span></div>
+        <div class="detail-row"><span class="label">Main Complaint</span><span class="value">${c.mainComplaint || '—'}</span></div>
+        <div class="detail-row"><span class="label">Symptoms</span><span class="value">${(c.symptoms || []).join(', ') || '—'}</span></div>
+        <div class="detail-row"><span class="label">Risk Level</span><span class="value">${c.risk}</span></div>
+        
+        <div class="action-box ${actionClass}">
+          <strong>Recommended Action:</strong><br>
+          ${c.action || c.message || 'Monitor and reassess.'}
+        </div>
+      `;
+
+      document.getElementById('modal').classList.add('show');
+      window.currentCase = c;
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('show');
+    }
+
+    function deleteCase(id) {
+      if (!confirm('Delete this case permanently?')) return;
+      let cases = JSON.parse(localStorage.getItem('awovet_cases') || '[]');
+      cases = cases.filter(c => c.id !== id);
+      localStorage.setItem('awovet_cases', JSON.stringify(cases));
+      loadCases();
+    }
+
+    function printReport() {
+      const c = window.currentCase;
+      if (!c) return;
+
+      const reportWindow = window.open('', '_blank');
+      reportWindow.document.write(`
+        <html>
+        <head>
+          <title>Referral Report — AwoVet Offline</title>
+          <style>
+            body { font-family: sans-serif; padding: 40px; max-width: 700px; margin: 0 auto; color: #111; }
+            h1 { color: #0f172a; margin-bottom: 8px; }
+            .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; }
+            .high { background: #fee2e2; color: #b91c1c; }
+            .medium { background: #fef3c7; color: #92400e; }
+            .low { background: #d1fae5; color: #065f46; }
+            table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+            td { padding: 9px 0; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+            .label { color: #6b7280; width: 170px; }
+            .action { margin-top: 24px; padding: 16px; background: #f8fafc; border-radius: 8px; }
+            .footer { margin-top: 40px; font-size: 0.85rem; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+          </style>
+        </head>
+        <body>
+          <h1>AwoVet Offline — Referral Report</h1>
+          <p><strong>Risk Level:</strong> <span class="badge ${c.risk.toLowerCase()}">${c.risk}</span></p>
+          
+          <table>
+            <tr><td class="label">Date</td><td>${new Date(c.date).toLocaleString()}</td></tr>
+            <tr><td class="label">Owner</td><td>${c.owner || '—'}</td></tr>
+            <tr><td class="label">Location</td><td>${[c.woreda, c.kebele, c.region].filter(Boolean).join(', ') || '—'}</td></tr>
+            <tr><td class="label">Species</td><td>${c.species}</td></tr>
+            <tr><td class="label">Herd Size</td><td>${c.herdSize || 0}</td></tr>
+            <tr><td class="label">Number Sick</td><td>${c.numSick || 0}</td></tr>
+            <tr><td class="label">Number Dead</td><td>${c.numDead || 0}</td></tr>
+            <tr><td class="label">Age Group</td><td>${c.ageGroup || '—'}</td></tr>
+            <tr><td class="label">Main Complaint</td><td>${c.mainComplaint || '—'}</td></tr>
+            <tr><td class="label">Symptoms</td><td>${(c.symptoms || []).join(', ') || '—'}</td></tr>
+          </table>
+
+          <div class="action">
+            <strong>Recommended Action:</strong><br>
+            ${c.action || c.message || 'Monitor and reassess as needed.'}
+          </div>
+
+          <div class="footer">
+            <p><strong>Generated by AwoVet Offline</strong></p>
+            <p>AI decision support only — not a veterinary diagnosis. Serious cases should be referred to qualified veterinary professionals.</p>
+          </div>
+          <script>window.print();<\/script>
+        </body>
+        </html>
+      `);
+    }
+
+    // Language System
+    const translations = {
+      en: {
+        home: "Home", newCase: "New Case", savedCases: "Saved Cases", knowledge: "Knowledge", settings: "Settings",
+        offlineMode: "Offline Mode",
+        savedCasesTitle: "Saved Cases", savedCasesSub: "All livestock cases recorded on this device",
+        totalCases: "Total Cases", highRisk: "High Risk", mediumRiskLabel: "Medium Risk", lowRiskLabel: "Low Risk",
+        noCases: "No cases recorded yet", recordFirst: "Record First Case",
+        view: "View", delete: "Delete", generateReport: "Generate Referral Report", close: "Close"
+      },
+      am: {
+        home: "መነሻ", newCase: "አዲስ ጉዳይ", savedCases: "የተቀመጡ ጉዳዮች", knowledge: "እውቀት", settings: "ቅንብሮች",
+        offlineMode: "ከመስመር ውጭ",
+        savedCasesTitle: "የተቀመጡ ጉዳዮች", savedCasesSub: "በዚህ መሣሪያ ላይ የተመዘገቡ ሁሉም የእንስሳት ጉዳዮች",
+        totalCases: "ጠቅላላ ጉዳዮች", highRisk: "ከፍተኛ አደጋ", mediumRiskLabel: "መካከለኛ አደጋ", lowRiskLabel: "ዝቅተኛ አደጋ",
+        noCases: "እስካሁን ምንም ጉዳይ አልተመዘገበም", recordFirst: "የመጀመሪያ ጉዳይ መዝግብ",
+        view: "ተመልከት", delete: "ሰርዝ", generateReport: "የሪፈራል ሪፖርት ፍጠር", close: "ዝጋ"
+      }
+    };
+
+    let currentLang = localStorage.getItem('awovet_lang') || 'en';
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('awovet_lang', lang);
+      applyTranslations();
+      updateLangButtons();
+      loadCases();
+    }
+
+    function t(key) {
+      return translations[currentLang][key] || translations.en[key] || key;
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t(key)) el.textContent = t(key);
+      });
+    }
+
+    function updateLangButtons() {
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTranslations();
+      updateLangButtons();
+      loadCases();
+    });
+  </script>
+</body>
+</html>

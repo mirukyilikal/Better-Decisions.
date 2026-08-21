@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knowledge Guide — AwoVet Offline</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-white: #ffffff;
+      --blue: #2563eb;
+      --teal: #0d9488;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .nav {
+      padding: 16px 40px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, #0d9488, #2563eb);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .nav-links a:hover,
+    .nav-links a.active { color: var(--blue); }
+    .offline-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #047857;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .offline-badge .dot {
+      width: 7px;
+      height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+    .lang-switch {
+      display: flex;
+      background: #f1f5f9;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--blue);
+      color: #fff;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+    .page-header {
+      margin-bottom: 36px;
+    }
+    .page-header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .page-header p {
+      color: var(--text-muted);
+      max-width: 560px;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab:hover {
+      border-color: #93c5fd;
+      color: var(--blue);
+    }
+    .tab.active {
+      background: #eff6ff;
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .guide-section {
+      display: none;
+    }
+    .guide-section.active {
+      display: block;
+    }
+    .condition-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .condition-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+    .condition-header h3 {
+      font-size: 1.15rem;
+      font-weight: 650;
+    }
+    .urgency {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .urgency.high {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .urgency.medium {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .urgency.low {
+      background: #d1fae5;
+      color: #047857;
+    }
+    .condition-body h4 {
+      font-size: 0.85rem;
+      font-weight: 650;
+      color: var(--teal);
+      margin: 14px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .condition-body p, .condition-body ul {
+      font-size: 0.92rem;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    .condition-body ul {
+      padding-left: 18px;
+    }
+    .condition-body li {
+      margin-bottom: 4px;
+    }
+    .note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      color: #92400e;
+    }
+    .disclaimer {
+      margin-top: 40px;
+      padding: 16px 20px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      color: #92400e;
+    }
+    @media (max-width: 700px) {
+      .nav-links { display: none; }
+      .condition-header { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-mark">🐄</div>
+        AwoVet Offline
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" data-i18n="home">Home</a></li>
+        <li><a href="new-case.html" data-i18n="newCase">New Case</a></li>
+        <li><a href="cases.html" data-i18n="savedCases">Saved Cases</a></li>
+        <li><a href="knowledge.html" class="active" data-i18n="knowledge">Knowledge</a></li>
+        <li><a href="settings.html" data-i18n="settings">Settings</a></li>
+      </ul>
+      <div class="nav-right">
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
+          <button class="lang-btn" data-lang="am" onclick="setLanguage('am')">አማ</button>
+        </div>
+        <div class="offline-badge">
+          <span class="dot"></span>
+          <span data-i18n="offlineMode">Offline Mode</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1 data-i18n="knowledgeTitle">Knowledge Guide</h1>
+      <p data-i18n="knowledgeSub">Quick field reference for common livestock conditions in cattle, goats and sheep. Fully offline.</p>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-target="cattle" data-i18n="tabCattle">🐄 Cattle</div>
+      <div class="tab" data-target="goat" data-i18n="tabGoat">🐐 Goats</div>
+      <div class="tab" data-target="sheep" data-i18n="tabSheep">🐑 Sheep</div>
+      <div class="tab" data-target="general" data-i18n="tabGeneral">📋 General Advice</div>
+    </div>
+
+    <!-- CATTLE -->
+    <div class="guide-section active" id="cattle">
+      <div class="condition-card">
+        <div class="condition-header">
+          <h3 data-i18n="c1Title">Diarrhea (Scours)</h3>
+          <span class="urgency medium" data-i18n="urgencyMedium">Medium</span>
+        </div>
+        <div class="condition-body">
+          <h4 data-i18n="commonSigns">Common Signs</h4>
+          <ul>
+            <li data-i18n="c1s1">Watery or loose faeces</li>
+            <li data-i18n="c1s2">Dehydration, sunken eyes, weakness</li>
+            <li data-i18n="c1s3">Reduced appetite</li>
+          </ul>
+          <h4 data-i18n="possibleCauses">Possible Causes</h4>
+          <p data-i18n="c1causes">Parasites, bacterial infection, sudden feed change, viral disease (especially in calves).</p>
+          <h4 data-i18n="fieldActions">Field Actions</h4>
+          <ul>
+            <li data-i18n="c1a1">Isolate affected animals if possible</li>
+            <li data-i18n="c1a2">Provide clean water and oral rehydration if available</li>
+            <li data-i18n="c1a3">Check for parasites and consider deworming</li>
+            <li data-i18n="c1a4">Monitor for worsening or blood in faeces</li>
+          </ul>
+          <div class="note" data-i18n="c1note">Refer urgently if animal is very weak, has bloody diarrhea, or multiple animals are dying.</div>
+        </div>
+      </div>
+
+      <div class="condition-card">
+        <div class="condition-header">
+          <h3 data-i18n="c2Title">Respiratory Signs / Breathing Difficulty</h3>
+          <span class="urgency high" data-i18n="urgencyHigh">High</span>
+        </div>
+        <div class="condition-body">
+          <h4 data-i18n="commonSigns">Common Signs</h4>
+          <ul>
+            <li data-i18n="c2s1">Coughing, laboured breathing, open-mouth breathing</li>
+            <li data-i18n="c2s2">Nasal discharge (clear or thick)</li>
+            <li data-i18n="c2s3">Fever, reduced feed intake</li>
+          </ul>
+          <h4 data-i18n="possibleCauses">Possible Causes</h4>
+          <p data-i18n="c2causes">Pneumonia, pasteurellosis, viral infections, dust, or poor ventilation.</p>
+          <h4 data-i18n="fieldActions">Field Actions</h4>
+          <ul>
+            <li data-i18n="c2a1">Separate sick animals</li>
+            <li data-i18n="c2a2">Reduce stress and dust exposure</li>
+            <li data-i18n="c2a3">Ensure good ventilation</li>
+            <li data-i18n="c2a4">Monitor temperature if possible</li>
+          </ul>
+          <div class="note" data-i18n="c2note">High risk of rapid spread. Early referral is recommended, especially if several animals are affected or breathing is severely laboured.</div>
+        </div>
+      </div>
+
+      <div class="condition-card">
+        <div class="condition-header">
+          <h3 data-i18n="c3Title">Sudden Death / Anthrax Suspicion</h3>
+          <span class="urgency high" data-i18n="urgencyHigh">High</span>
+        </div>
+        <div class="condition-body">
+          <h4 data-i18n="warningSigns">Warning Signs</h4>
+          <ul>
+            <li data-i18n="c3s1">Sudden death with little or no previous signs</li>
+            <li data-i18n="c3s2">Bleeding from body openings</li>
+            <li data-i18n="c3s3">Dark, unclotted blood</li>
+          </ul>
+          <h4 data-i18n="criticalActions">Critical Actions</h4>
+          <ul>
+            <li data-i18n="c3a1"><strong>Do not open the carcass</strong></li>
+            <li data-i18n="c3a2">Report immediately to veterinary authorities</li>
+            <li data-i18n="c3a3">Prevent other animals and people from contacting the body</li>
+            <li data-i18n="c3a4">Burn or deeply bury under official guidance</li>
+          </ul>
+          <div class="note" data-i18n="c3note">Anthrax is a serious zoonotic disease. Treat every sudden death with bleeding as an emergency.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GOATS -->
+    <div class="guide-section" id="goat">
+      <div class="condition-card">
+        <div class="condition-header">
+          <h3 data-i18n="g1Title">Weight Loss & Poor Body Condition</h3>
+          <span class="urgency medium" data-i18n="urgencyMedium">Medium</span>
+        </div>
+        <div class="condition-body">
+          <h4 data-i18n="commonCauses">Common Causes</h4>
+          <ul>
+            <li data-i18n="g1s1">Internal parasites (very common)</li>
+            <li data-i18n="g1s2">Poor nutrition / lack of feed</li>
+            <li data-i18n="g1s3">Chronic disease</li>
+          </ul>
+          <h4 data-i18n="fieldActions">Field Actions</h4>
+          <ul>
+            <li data-i18n="g1a1">Check for bottle jaw or pale gums</li>
+            <li data-i18n="g1a2">Strategic deworming based on local advice</li>
+            <li data-i18n="g1a3">Improve nutrition if possible</li>
+            <li data-i18n="g1a4">Separate severely weak animals</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="condition-card">
+        <div class="condition-header">
+          <h3 data-i18n="g2Title">Diarrhea in Kids (Young Goats)</h3>
+          <span class="urgency high" data-i18n="urgencyHigh">High</span>
+        </div>
+        <div class="condition-body">
+          <h4 data-i18n="keyPoints">Key Points</h4>
+          <ul>
+            <li data-i18n="g2s1">Kids dehydrate very quickly</li>
+            <li data-i18n="g2s2">Can be caused by bacteria, viruses, or parasites</li>
+            <li data-i18n="g2s3">High mortality if not managed early</li>
+          </ul>
+          <h4 data-i18n="fieldActions">Field Actions</h4>
+          <ul>
+            <li data-i18n="g2a1">Keep kids warm and dry</li>
+            <li data-i18n="g2a2">Offer clean water / oral rehydration</li>
+            <li data-i18n="g2a3">Isolate from the rest of the flock</li>
+            <li data-i18n="g2a4">Seek veterinary help early</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHEEP -->
+    <div class="guide-section" id="sheep">
+      <div class="condition-card">
+        <div class="condition-header">
+          <h3 data-i18n="s1Title">Respiratory Signs / Breathing Difficulty</h3>
+          <span class="urgency high" data-i18n="urgencyHigh">High</span>
+        </div>
+        <div class="condition-body">
+          <h4 data-i18n="commonSigns">Common Signs</h4>
+          <ul>
+            <li data-i18n="s1s1">Coughing, nasal discharge</li>
+            <li data-i18n="s1s2">Laboured breathing, fever</li>
+          </ul>
+          <h4 data-i18n="fieldAdvice">Field Advice</h4>
+          <ul>
+            <li data-i18n="s1a1">Sheep can deteriorate quickly</li>
+            <li data-i18n="s1a2">Reduce stress and dust</li>
+            <li data-i18n="s1a3">Early referral is often needed when several animals are affected</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- GENERAL -->
+    <div class="guide-section" id="general">
+      <div class="condition-card">
+        <div class="condition-header">
+          <h3 data-i18n="gen1Title">When to Refer Urgently</h3>
+          <span class="urgency high" data-i18n="urgencyHigh">High</span>
+        </div>
+        <div class="condition-body">
+          <ul>
+            <li data-i18n="gen1s1">Multiple animals dying in a short time</li>
+            <li data-i18n="gen1s2">Neurological signs (circling, blindness, paralysis)</li>
+            <li data-i18n="gen1s3">Severe breathing difficulty</li>
+            <li data-i18n="gen1s4">Abortion storms</li>
+            <li data-i18n="gen1s5">Suspected anthrax or other notifiable diseases</li>
+            <li data-i18n="gen1s6">Animals that do not respond to basic supportive care</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="condition-card">
+        <div class="condition-header">
+          <h3 data-i18n="gen2Title">Basic Field Principles</h3>
+          <span class="urgency low" data-i18n="urgencyLow">General</span>
+        </div>
+        <div class="condition-body">
+          <ul>
+            <li data-i18n="gen2s1">Always examine the whole group, not only one animal</li>
+            <li data-i18n="gen2s2">Record number sick, number dead, and duration of signs</li>
+            <li data-i18n="gen2s3">Separate sick animals when practical</li>
+            <li data-i18n="gen2s4">Provide clean water and reduce stress</li>
+            <li data-i18n="gen2s5">Wash hands and clean equipment between animals</li>
+            <li data-i18n="gen2s6">Use AwoVet to document the case and generate a referral report</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer" data-i18n="disclaimer">
+      <strong>Important:</strong> This knowledge guide provides general field information only. It is not a substitute for professional veterinary diagnosis or treatment. Always refer serious or unclear cases to a qualified veterinary professional.
+    </div>
+  </div>
+
+  <script>
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.guide-section').forEach(s => s.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.target).classList.add('active');
+      });
+    });
+
+    // ========== FULL LANGUAGE SYSTEM ==========
+    const translations = {
+      en: {
+        home: "Home", newCase: "New Case", savedCases: "Saved Cases", knowledge: "Knowledge", settings: "Settings",
+        offlineMode: "Offline Mode",
+        knowledgeTitle: "Knowledge Guide",
+        knowledgeSub: "Quick field reference for common livestock conditions in cattle, goats and sheep. Fully offline.",
+        tabCattle: "🐄 Cattle",
+        tabGoat: "🐐 Goats",
+        tabSheep: "🐑 Sheep",
+        tabGeneral: "📋 General Advice",
+        urgencyHigh: "High",
+        urgencyMedium: "Medium",
+        urgencyLow: "General",
+        commonSigns: "Common Signs",
+        possibleCauses: "Possible Causes",
+        fieldActions: "Field Actions",
+        warningSigns: "Warning Signs",
+        criticalActions: "Critical Actions",
+        commonCauses: "Common Causes",
+        keyPoints: "Key Points",
+        fieldAdvice: "Field Advice",
+        c1Title: "Diarrhea (Scours)",
+        c1s1: "Watery or loose faeces",
+        c1s2: "Dehydration, sunken eyes, weakness",
+        c1s3: "Reduced appetite",
+        c1causes: "Parasites, bacterial infection, sudden feed change, viral disease (especially in calves).",
+        c1a1: "Isolate affected animals if possible",
+        c1a2: "Provide clean water and oral rehydration if available",
+        c1a3: "Check for parasites and consider deworming",
+        c1a4: "Monitor for worsening or blood in faeces",
+        c1note: "Refer urgently if animal is very weak, has bloody diarrhea, or multiple animals are dying.",
+        c2Title: "Respiratory Signs / Breathing Difficulty",
+        c2s1: "Coughing, laboured breathing, open-mouth breathing",
+        c2s2: "Nasal discharge (clear or thick)",
+        c2s3: "Fever, reduced feed intake",
+        c2causes: "Pneumonia, pasteurellosis, viral infections, dust, or poor ventilation.",
+        c2a1: "Separate sick animals",
+        c2a2: "Reduce stress and dust exposure",
+        c2a3: "Ensure good ventilation",
+        c2a4: "Monitor temperature if possible",
+        c2note: "High risk of rapid spread. Early referral is recommended, especially if several animals are affected or breathing is severely laboured.",
+        c3Title: "Sudden Death / Anthrax Suspicion",
+        c3s1: "Sudden death with little or no previous signs",
+        c3s2: "Bleeding from body openings",
+        c3s3: "Dark, unclotted blood",
+        c3a1: "Do not open the carcass",
+        c3a2: "Report immediately to veterinary authorities",
+        c3a3: "Prevent other animals and people from contacting the body",
+        c3a4: "Burn or deeply bury under official guidance",
+        c3note: "Anthrax is a serious zoonotic disease. Treat every sudden death with bleeding as an emergency.",
+        g1Title: "Weight Loss & Poor Body Condition",
+        g1s1: "Internal parasites (very common)",
+        g1s2: "Poor nutrition / lack of feed",
+        g1s3: "Chronic disease",
+        g1a1: "Check for bottle jaw or pale gums",
+        g1a2: "Strategic deworming based on local advice",
+        g1a3: "Improve nutrition if possible",
+        g1a4: "Separate severely weak animals",
+        g2Title: "Diarrhea in Kids (Young Goats)",
+        g2s1: "Kids dehydrate very quickly",
+        g2s2: "Can be caused by bacteria, viruses, or parasites",
+        g2s3: "High mortality if not managed early",
+        g2a1: "Keep kids warm and dry",
+        g2a2: "Offer clean water / oral rehydration",
+        g2a3: "Isolate from the rest of the flock",
+        g2a4: "Seek veterinary help early",
+        s1Title: "Respiratory Signs / Breathing Difficulty",
+        s1s1: "Coughing, nasal discharge",
+        s1s2: "Laboured breathing, fever",
+        s1a1: "Sheep can deteriorate quickly",
+        s1a2: "Reduce stress and dust",
+        s1a3: "Early referral is often needed when several animals are affected",
+        gen1Title: "When to Refer Urgently",
+        gen1s1: "Multiple animals dying in a short time",
+        gen1s2: "Neurological signs (circling, blindness, paralysis)",
+        gen1s3: "Severe breathing difficulty",
+        gen1s4: "Abortion storms",
+        gen1s5: "Suspected anthrax or other notifiable diseases",
+        gen1s6: "Animals that do not respond to basic supportive care",
+        gen2Title: "Basic Field Principles",
+        gen2s1: "Always examine the whole group, not only one animal",
+        gen2s2: "Record number sick, number dead, and duration of signs",
+        gen2s3: "Separate sick animals when practical",
+        gen2s4: "Provide clean water and reduce stress",
+        gen2s5: "Wash hands and clean equipment between animals",
+        gen2s6: "Use AwoVet to document the case and generate a referral report",
+        disclaimer: "Important: This knowledge guide provides general field information only. It is not a substitute for professional veterinary diagnosis or treatment. Always refer serious or unclear cases to a qualified veterinary professional."
+      },
+      am: {
+        home: "መነሻ", newCase: "አዲስ ጉዳይ", savedCases: "የተቀመጡ ጉዳዮች", knowledge: "እውቀት", settings: "ቅንብሮች",
+        offlineMode: "ከመስመር ውጭ",
+        knowledgeTitle: "የእውቀት መመሪያ",
+        knowledgeSub: "ለከብቶች፣ ፍየሎች እና በጎች የተለመዱ ሁኔታዎች ፈጣን የሜዳ ማጣቀሻ። ሙሉ በሙሉ ከመስመር ውጭ።",
+        tabCattle: "🐄 ከብቶች",
+        tabGoat: "🐐 ፍየሎች",
+        tabSheep: "🐑 በጎች",
+        tabGeneral: "📋 አጠቃላይ ምክር",
+        urgencyHigh: "ከፍተኛ",
+        urgencyMedium: "መካከለኛ",
+        urgencyLow: "አጠቃላይ",
+        commonSigns: "ተለመዱ ምልክቶች",
+        possibleCauses: "ሊሆኑ የሚችሉ ምክንያቶች",
+        fieldActions: "የሜዳ እርምጃዎች",
+        warningSigns: "የማስጠንቀቂያ ምልክቶች",
+        criticalActions: "አስቸኳይ እርምጃዎች",
+        commonCauses: "ተለመዱ ምክንያቶች",
+        keyPoints: "ዋና ነጥቦች",
+        fieldAdvice: "የሜዳ ምክር",
+        c1Title: "ተቅማጥ",
+        c1s1: "ውሃማ ወይም ልቅ ሰገራ",
+        c1s2: "ደረቅነት፣ የሰመጠ አይን፣ ድክመት",
+        c1s3: "የምግብ ፍላጎት መቀነስ",
+        c1causes: "ጥገኛ ተውሳኮች፣ የባክቴሪያ ኢንፌክሽን፣ ድንገተኛ የምግብ ለውጥ፣ የቫይረስ በሽታ (በተለይ በጥጃዎች)።",
+        c1a1: "የታመሙ እንስሳትን ከተቻለ ይለዩ",
+        c1a2: "ንጹህ ውሃ እና የአፍ መድረቅ መፍትሄ ይስጡ",
+        c1a3: "ጥገኛ ተውሳኮችን ይፈትሹ እና ትል ማስወጣት ያስቡ",
+        c1a4: "ለመባባስ ወይም በሰገራ ውስጥ ደም ይከታተሉ",
+        c1note: "እንስሳው በጣም ደካማ ከሆነ፣ ደም ያለ ተቅማጥ ካለው ወይም ብዙ እንስሳት እየሞቱ ከሆነ በአስቸኳይ ይላኩ።",
+        c2Title: "የመተንፈሻ ምልክቶች / የመተንፈስ ችግር",
+        c2s1: "ሳል፣ የተቸገረ መተንፈስ፣ አፍ በመክፈት መተንፈስ",
+        c2s2: "ከአፍንጫ መውጣት (ግልጽ ወይም ውፍረት ያለው)",
+        c2s3: "ትኩሳት፣ የምግብ መቀነስ",
+        c2causes: "ኒሞኒያ፣ ፓስቸረሎሲስ፣ የቫይረስ ኢንፌክሽኖች፣ አቧራ ወይም ደካማ አየር ማናፈሻ።",
+        c2a1: "የታመሙ እንስሳትን ይለዩ",
+        c2a2: "ጭንቀትን እና የአቧራ ተጋላጭነትን ይቀንሱ",
+        c2a3: "ጥሩ አየር ማናፈሻ ያረጋግጡ",
+        c2a4: "ከተቻለ የሰውነት ሙቀትን ይከታተሉ",
+        c2note: "በፍጥነት የመስፋፋት ከፍተኛ አደጋ። ብዙ እንስሳት ከተጎዱ ወይም መተንፈስ በጣም ከባድ ከሆነ ቀድሞ ማስተላለፍ ይመከራል።",
+        c3Title: "ድንገተኛ ሞት / የአንትራክስ ጥርጣሬ",
+        c3s1: "ያለ ቀደምት ምልክቶች ድንገተኛ ሞት",
+        c3s2: "ከሰውነት ክፍተቶች ደም መውጣት",
+        c3s3: "ጨለማ፣ ያልተረጋጋ ደም",
+        c3a1: "ሬሳውን አይክፈቱ",
+        c3a2: "ወዲያውኑ ለእንስሳት ህክምና ባለስልጣናት ያሳውቁ",
+        c3a3: "ሌሎች እንስሳት እና ሰዎች ከሰውነቱ ጋር እንዳይገናኙ ይከላከሉ",
+        c3a4: "በባለስልጣን መመሪያ መሰረት ያቃጥሉ ወይም በጥልቀት ይቀብሩ",
+        c3note: "አንትራክስ ከባድ የሰው-እንስሳ የሚተላለፍ በሽታ ነው። ደም ያለውን ድንገተኛ ሞት እንደ አስቸኳይ ሁኔታ ይያዙ።",
+        g1Title: "ክብደት መቀነስ እና ደካማ የሰውነት ሁኔታ",
+        g1s1: "ውስጣዊ ጥገኛ ተውሳኮች (በጣም የተለመደ)",
+        g1s2: "ደካማ ምግብ / የምግብ እጥረት",
+        g1s3: "ሥር የሰደደ በሽታ",
+        g1a1: "የጠርሙስ መንጋጋ ወይም ገርጣ ድድ ይፈትሹ",
+        g1a2: "በአካባቢ ምክር ላይ የተመሰረተ ስልታዊ ትል ማስወጣት",
+        g1a3: "ከተቻለ ምግብን ያሻሽሉ",
+        g1a4: "በጣም ደካማ እንስሳትን ይለዩ",
+        g2Title: "በጨቅላ ፍየሎች ላይ ተቅማጥ",
+        g2s1: "ጨቅላ ፍየሎች በጣም በፍጥነት ይደርቃሉ",
+        g2s2: "በባክቴሪያ፣ ቫይረስ ወይም ጥገኛ ተውሳኮች ሊከሰት ይችላል",
+        g2s3: "ቀድሞ ካልተያዘ ከፍተኛ ሞት",
+        g2a1: "ጨቅላዎቹን ሞቅ ያለ እና ደረቅ ያድርጉ",
+        g2a2: "ንጹህ ውሃ / የአፍ መድረቅ መፍትሄ ይስጡ",
+        g2a3: "ከመንጋው ይለዩ",
+        g2a4: "ቀድሞ የእንስሳት ህክምና እርዳታ ይጠይቁ",
+        s1Title: "የመተንፈሻ ምልክቶች / የመተንፈስ ችግር",
+        s1s1: "ሳል፣ ከአፍንጫ መውጣት",
+        s1s2: "የተቸገረ መተንፈስ፣ ትኩሳት",
+        s1a1: "በጎች በፍጥነት ሊባባሱ ይችላሉ",
+        s1a2: "ጭንቀትን እና አቧራ ይቀንሱ",
+        s1a3: "ብዙ እንስሳት ሲጎዱ ቀድሞ ማስተላለፍ ብዙውን ጊዜ ያስፈልጋል",
+        gen1Title: "መቼ በአስቸኳይ መላክ አለብዎት",
+        gen1s1: "ብዙ እንስሳት በአጭር ጊዜ ውስጥ መሞት",
+        gen1s2: "የነርቭ ምልክቶች (መዞር፣ ዕውርነት፣ ሽባነት)",
+        gen1s3: "ከባድ የመተንፈስ ችግር",
+        gen1s4: "የፅንስ ማስወረድ ማዕበል",
+        gen1s5: "የአንትራክስ ወይም ሌሎች ሪፖርት የሚደረጉ በሽታዎች ጥርጣሬ",
+        gen1s6: "መሰረታዊ የድጋፍ እንክብካቤ ምላሽ የማይሰጡ እንስሳት",
+        gen2Title: "መሰረታዊ የሜዳ መርሆዎች",
+        gen2s1: "ሁልጊዜ ሙሉውን ቡድን ይመርምሩ፣ አንድ እንስሳ ብቻ ሳይሆን",
+        gen2s2: "የታመሙ ቁጥር፣ የሞቱ ቁጥር እና የምልክቶች ቆይታ ይመዝግቡ",
+        gen2s3: "ተግባራዊ ሲሆን የታመሙ እንስሳትን ይለዩ",
+        gen2s4: "ንጹህ ውሃ ይስጡ እና ጭንቀትን ይቀንሱ",
+        gen2s5: "እጆችን ይታጠቡ እና መሳሪያዎችን በእንስሳት መካከል ያጽዱ",
+        gen2s6: "ጉዳዩን ለመመዝገብ እና የሪፈራል ሪፖርት ለመፍጠር AwoVetን ይጠቀሙ",
+        disclaimer: "አስፈላጊ፡ ይህ የእውቀት መመሪያ አጠቃላይ የሜዳ መረጃ ብቻ ያቀርባል። የባለሙያ የእንስሳት ህክምና ምርመራ ወይም ህክምና ምትክ አይደለም። ከባድ ወይም ግልጽ ያልሆኑ ጉዳዮችን ሁልጊዜ ወደ ብቁ የእንስሳት ህክምና ባለሙያ ይላኩ።"
+      }
+    };
+
+    let currentLang = localStorage.getItem('awovet_lang') || 'en';
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('awovet_lang', lang);
+      applyTranslations();
+      updateLangButtons();
+    }
+
+    function t(key) {
+      return translations[currentLang][key] || translations.en[key] || key;
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t(key)) el.textContent = t(key);
+      });
+    }
+
+    function updateLangButtons() {
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTranslations();
+      updateLangButtons();
+    });
+  </script>
+</body>
+</html>
