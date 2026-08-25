@@ -300,6 +300,31 @@
       border: 1px solid var(--border);
     }
     .btn-secondary:hover { background: #f8fafc; }
+    #aiAdviceBox {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      color: #0c4a6e;
+    }
+    .voice-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.voice-btn:hover {
+    background: #1d4ed8;
+}
     @media (max-width: 700px) {
       .form-grid, .form-grid.three, .symptoms-grid {
         grid-template-columns: 1fr;
@@ -487,7 +512,21 @@
       <div class="step-title" data-i18n="symptoms">Symptoms</div>
       <div style="margin-bottom: 18px;">
         <label><span data-i18n="mainComplaint">Main complaint</span> <span class="required">*</span></label>
-        <input type="text" id="mainComplaint" data-i18n-placeholder="mainComplaintPlaceholder" placeholder="Describe the main problem in a sentence or two">
+        <div style="display:flex; gap:10px;">
+           <input
+           type="text"
+           id="mainComplaint"
+           placeholder="Describe the main problem"
+           style="flex:1;"
+          >
+
+          <button
+           type="button"
+            onclick="startVoiceInput()"
+            class="voice-btn">
+            🎤 አማ
+          </button>
+        </div>
       </div>
 
       <label style="margin-bottom: 10px;" data-i18n="observedSigns">Observed signs</label>
@@ -507,10 +546,16 @@
         <label class="symptom-item"><input type="checkbox" value="Breathing Difficulty"> <span data-i18n="symptom_breathing">Breathing Difficulty</span></label>
       </div>
 
-      <div class="risk-result" id="riskResult">
-        <h3 id="riskTitle">Risk Level</h3>
-        <p id="riskMessage"></p>
-      </div>
+<div id="aiAdviceBox" style="display:none;">
+  <strong id="aiAdviceTitle">AI Field Advice</strong>
+  <p id="aiAdviceText" style="margin-top:8px;"></p>
+</div>
+<button
+    type="button"
+    onclick="speakAdvice()"
+    class="btn btn-secondary">
+    🔊 አንብብ
+</button>
     </div>
 
     <div class="form-actions">
@@ -612,14 +657,14 @@
         message = t('msgLow');
         action = t('actionLow');
       }
+// Hide risk box
+      const riskBox = document.getElementById('riskResult');
+      if (riskBox) {
+          riskBox.style.display = 'none';
+}
 
-      const resultBox = document.getElementById('riskResult');
-      resultBox.className = `risk-result show ${riskClass}`;
-      document.getElementById('riskTitle').textContent = risk;
-      document.getElementById('riskMessage').innerHTML = `
-        ${message}<br><br>
-        <strong>${t('recommendedAction')}:</strong> ${action}
-      `;
+// Show AI advice automatically
+      getAIAdvice();
 
       const caseData = {
         id: Date.now(),
@@ -661,6 +706,58 @@
       }, 2500);
     }
 
+    // AI Advice function
+   async function getAIAdvice() {
+
+  const symptoms = Array.from(
+    document.querySelectorAll('#symptoms input:checked')
+  ).map(c => c.value);
+
+ const data = {
+    species: document.getElementById('species').value,
+    ageGroup: document.getElementById('ageGroup').value,
+    symptoms: symptoms,
+    numSick: parseInt(document.getElementById('numSick').value) || 0,
+    numDead: parseInt(document.getElementById('numDead').value) || 0,
+    language: currentLang
+};
+  document.getElementById('aiAdviceBox').style.display = 'block';
+  document.getElementById('aiAdviceTitle').innerText = "AI Field Advice";
+  document.getElementById('aiAdviceText').innerText = "Analyzing case...";
+
+  try {
+
+    const response = await fetch("http://127.0.0.1:8000/assess", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    const aiText = result.response || JSON.stringify(result);
+
+  window.lastAIResponse = aiText;
+
+document.getElementById('aiAdviceTitle').innerText =
+    t('aiAdviceTitle');
+
+document.getElementById('aiAdviceText').innerText =
+    currentLang === 'am'
+        ? translateAIAdvice(aiText)
+        : aiText;
+      
+
+  } catch (error) {
+
+    document.getElementById('aiAdviceText').innerText =
+      "Could not connect to AI server.";
+
+    console.error(error);
+  }
+}
     // ========== COMPLETE LANGUAGE SYSTEM ==========
     const translations = {
       en: {
@@ -732,7 +829,12 @@
         actionHigh: "Refer urgently. Separate affected animals. Do not open carcasses if anthrax is possible.",
         actionMedium: "Monitor twice daily. Isolate sick animals if possible. Consider treatment under guidance.",
         actionLow: "Provide clean water, rest, and good nutrition. Reassess if signs worsen or more animals become sick.",
-        recommendedAction: "Recommended action"
+        recommendedAction: "Recommended action",
+        askAIAdvice: "Ask AI Advice",
+        aiAdviceTitle: "AI Field Advice",
+        aiAdviceHigh: "This case shows signs of a potentially serious condition. Isolate affected animals immediately, limit movement of the herd, and refer to a veterinary professional as soon as possible. Avoid opening carcasses if sudden death occurred. Provide clean water and reduce stress while waiting for professional help.",
+        aiAdviceMedium: "This case needs close monitoring. Separate sick animals if possible, check them twice daily, and prepare for referral if more animals become sick or signs worsen. Ensure clean water and rest. Record any new symptoms carefully.",
+        aiAdviceLow: "Current signs appear low risk. Continue supportive care: clean water, rest, and good nutrition. Observe the animals closely for the next 24–48 hours. If more animals become sick or symptoms increase, reassess and consider referral."
       },
       am: {
         home: "መነሻ",
@@ -803,18 +905,38 @@
         actionHigh: "በአስቸኳይ ያስተላልፉ። የታመሙ እንስሳትን ይለዩ። አንትራክስ ሊሆን የሚችል ከሆነ ሬሳዎችን አይክፈቱ።",
         actionMedium: "በቀን ሁለት ጊዜ ይከታተሉ። ከተቻለ የታመሙ እንስሳትን ይለዩ። በመመሪያ ስር ህክምና ያስቡ።",
         actionLow: "ንጹህ ውሃ፣ እረፍት እና ጥሩ ምግብ ይስጡ። ምልክቶች ከባሱ ወይም ተጨማሪ እንስሳት ከታመሙ እንደገና ይገምግሙ።",
-        recommendedAction: "የሚመከር እርምጃ"
+        recommendedAction: "የሚመከር እርምጃ",
+        askAIAdvice: "የ AI ምክር ጠይቅ",
+        aiAdviceTitle: "የ AI የሜዳ ምክር",
+        aiAdviceHigh: "ይህ ጉዳይ ከባድ ሁኔታ ምልክቶችን ያሳያል። የታመሙ እንስሳትን ወዲያውኑ ይለዩ፣ የመንጋውን እንቅስቃሴ ይገድቡ፣ እና በተቻለ ፍጥነት ወደ የእንስሳት ህክምና ባለሙያ ያስተላልፉ። ድንገተኛ ሞት ከተከሰተ ሬሳዎችን አይክፈቱ። የባለሙያ እርዳታ በመጠባበቅ ላይ ንጹህ ውሃ ይስጡ እና ጭንቀትን ይቀንሱ።",
+        aiAdviceMedium: "ይህ ጉዳይ ቅርበት ያለው ክትትል ያስፈልገዋል። ከተቻለ የታመሙ እንስሳትን ይለዩ፣ በቀን ሁለት ጊዜ ይፈትሹ፣ እና ተጨማሪ እንስሳት ከታመሙ ወይም ምልክቶች ከባሱ ለማስተላለፍ ይዘጋጁ። ንጹህ ውሃ እና እረፍት ያረጋግጡ። ማንኛውንም አዲስ ምልክቶች በጥንቃቄ ይመዝግቡ።",
+        aiAdviceLow: "አሁን ያሉት ምልክቶች ዝቅተኛ አደጋ ይመስላሉ። የድጋፍ እንክብካቤን ይቀጥሉ፡ ንጹህ ውሃ፣ እረፍት እና ጥሩ ምግብ። ለሚቀጥሉት 24–48 ሰዓታት እንስሳቶቹን በቅርበት ይከታተሉ። ተጨማሪ እንስሳት ከታመሙ ወይም ምልክቶች ከጨመሩ እንደገና ይገምግሙ እና ማስተላለፍ ያስቡ።"
       }
     };
 
     let currentLang = localStorage.getItem('awovet_lang') || 'en';
 
     function setLanguage(lang) {
-      currentLang = lang;
-      localStorage.setItem('awovet_lang', lang);
-      applyTranslations();
-      updateLangButtons();
+
+    currentLang = lang;
+
+    localStorage.setItem('awovet_lang', lang);
+
+    applyTranslations();
+    updateLangButtons();
+
+    document.getElementById('aiAdviceTitle').innerText =
+        t('aiAdviceTitle');
+
+    if (window.lastAIResponse) {
+
+        document.getElementById('aiAdviceText').innerText =
+            lang === 'am'
+                ? translateAIAdvice(window.lastAIResponse)
+                : window.lastAIResponse;
     }
+}
+
 
     function t(key) {
       return translations[currentLang][key] || translations.en[key] || key;
@@ -825,7 +947,6 @@
         const key = el.getAttribute('data-i18n');
         if (t(key)) el.textContent = t(key);
       });
-
       document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
         const key = el.getAttribute('data-i18n-placeholder');
         if (t(key)) el.placeholder = t(key);
@@ -838,10 +959,131 @@
       });
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      applyTranslations();
-      updateLangButtons();
-    });
+    
+function translateAIAdvice(text) {
+
+    let translated = text;
+
+    translated = translated.replace(/Risk Level/gi, "የአደጋ ደረጃ");
+    translated = translated.replace(/Possible Diseases/gi, "ሊሆኑ የሚችሉ በሽታዎች");
+    translated = translated.replace(/Recommended Action/gi, "የሚመከር እርምጃ");
+    translated = translated.replace(/Reason/gi, "ምክንያት");
+
+    translated = translated.replace(/High Risk/gi, "ከፍተኛ አደጋ");
+    translated = translated.replace(/Medium Risk/gi, "መካከለኛ አደጋ");
+    translated = translated.replace(/Low Risk/gi, "ዝቅተኛ አደጋ");
+
+    translated = translated.replace(/Diarrhea/gi, "ተቅማጥ");
+    translated = translated.replace(/Respiratory Signs/gi, "የመተንፈሻ ምልክቶች");
+    translated = translated.replace(/Fever/gi, "ትኩሳት");
+    translated = translated.replace(/Weakness/gi, "ድክመት");
+    translated = translated.replace(/Coughing/gi, "ሳል");
+    translated = translated.replace(/Breathing Difficulty/gi, "የመተንፈስ ችግር");
+    translated = translated.replace(/Sudden Death/gi, "ድንገተኛ ሞት");
+    translated = translated.replace(/Abortion/gi, "ፅንስ ማስወረድ");
+
+    return translated;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    applyTranslations();
+    updateLangButtons();
+});
+function startVoiceInput() {
+
+    if (!('webkitSpeechRecognition' in window)) {
+        alert("Speech recognition not supported.");
+        return;
+    }
+
+    const recognition = new webkitSpeechRecognition();
+
+    recognition.lang = "am-ET";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = function () {
+        console.log("Listening...");
+    };
+
+   recognition.onresult = function(event) {
+
+    const text =
+        event.results[0][0].transcript;
+
+    document.getElementById("mainComplaint").value =
+        text;
+
+    autoSelectSymptoms(text);
+};
+
+    recognition.onerror = function (event) {
+        console.log("Speech Error:", event.error);
+        alert("Speech Error: " + event.error);
+    };
+
+    recognition.onend = function () {
+        console.log("Recognition ended");
+    };
+
+    recognition.start();
+}
+function autoSelectSymptoms(text) {
+
+    const lower = text.toLowerCase();
+
+    if (lower.includes("ተቅማጥ")) {
+        document.querySelector(
+            'input[value="Diarrhea"]'
+        ).checked = true;
+    }
+
+    if (lower.includes("ሳል")) {
+        document.querySelector(
+            'input[value="Cough"]'
+        ).checked = true;
+    }
+
+    if (lower.includes("ትኩሳት")) {
+        document.querySelector(
+            'input[value="Fever"]'
+        ).checked = true;
+    }
+
+    if (lower.includes("ድክመት")) {
+        document.querySelector(
+            'input[value="Weakness"]'
+        ).checked = true;
+    }
+
+    if (
+        lower.includes("መተንፈስ") ||
+        lower.includes("መተንፈሻ")
+    ) {
+        document.querySelector(
+            'input[value="Respiratory Signs"]'
+        ).checked = true;
+    }
+}
+function speakAdvice() {
+
+    const advice =
+        document.getElementById("aiAdvice").innerText;
+
+    if (!advice) {
+        alert("No advice available.");
+        return;
+    }
+
+    const speech =
+        new SpeechSynthesisUtterance(advice);
+
+    speech.lang = "am-ET";
+
+    window.speechSynthesis.speak(speech);
+}
+
   </script>
 </body>
 </html>

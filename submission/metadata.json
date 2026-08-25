@@ -1,0 +1,42 @@
+{
+  "team_id": "TEAM_ID",
+  "domain": "agriculture",
+  "language_scope": ["en", "am"],
+  "african_alpha_claim": true,
+  "budget_laptop_claim": true,
+
+  "submitter": {
+    "name": "Miruk Yilikal",
+    "email": "miruk.yilikal-ug@aau.edu.et",
+    "github_handle": "mirukyilikal"
+  },
+
+  "cross_disciplinary_pairing": {
+    "discipline": "veterinary livestock health",
+    "load_bearing": true,
+    "description": "AwoVet Offline provides livestock disease assessment and field guidance for farmers and animal health workers in low-connectivity rural areas."
+  },
+
+  "test_prompts": [
+    {
+      "prompt_id": "tp_001",
+      "prompt": "A young calf has diarrhea, weakness, and loss of appetite for two days. What is the risk level and recommended action?"
+    },
+    {
+      "prompt_id": "tp_002",
+      "prompt": "Three cattle have coughing, fever, and difficulty breathing. What is the likely disease and recommended action?"
+    }
+  ],
+
+  "model": {
+    "name": "Phi3-Mini-Q4_0",
+    "runtime": "llama.cpp",
+    "quantization": "GGUF Q4_0",
+    "parameters_estimate": "3.8B",
+    "packaging": "binary_bundle"
+  },
+
+  "_runtime": {
+    "model_path": "model/phi3-mini.gguf"
+  }
+}
